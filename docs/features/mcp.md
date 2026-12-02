@@ -124,3 +124,60 @@ The Sveltos MCP Server is deployed in the _projectsveltos_ namespace.
 - Service: _mcp-server_
 
 The service type is _ClusterIP_, which means it is only accessible from within the cluster. If you need to expose the Sveltos MCP Server to external clients, you'll need to change the service type from ClusterIP to a different type, such as LoadBalancer or NodePort.
+
+## Multi-Tenancy: Running Tools with the Caller's Permissions
+
+By default every tool queries the Kubernetes API server with the ServiceAccount of the _mcp-server_ pod. A caller can then see everything that ServiceAccount can see, which is not what you want when several tenants share the management cluster.
+
+Start the server with the `--use-bearer-token` argument to run the tools with the permissions of the caller instead. Every MCP request, including `initialize`, must then carry the caller's Kubernetes bearer token (ServiceAccount or OIDC):
+
+```
+-H "Authorization: Bearer <token>"
+```
+
+Without the argument the `Authorization` header is ignored and nothing changes.
+
+| Argument | Default | Description |
+|---|---|---|
+| `--use-bearer-token` | `false` | Run the tools with the permissions of the caller's bearer token. |
+| `--oidc-proxy-host` | | Host (`scheme://host:port`) of an authenticating proxy such as `kube-oidc-proxy` in front of the API server. The caller's token is sent there. Ignored unless `--use-bearer-token` is set. |
+| `--oidc-proxy-ca-file` | | PEM CA bundle used to verify the proxy certificate. If empty, the system trust store is used. |
+| `--oidc-proxy-api-server-host` | | Host header sent to the proxy (hostname or `hostname:port` of the API server), for load balancers that reject a foreign Host. |
+
+When `--use-bearer-token` is set:
+
+- A request without a token, or with a token the API server does not accept, gets `401`. The token is validated with a `SelfSubjectReview`, which needs Kubernetes 1.28 or later.
+- Kubernetes RBAC decides what a caller sees: only what it could get with `kubectl`. A tool that needs something the caller cannot read reports the `forbidden` error.
+- A session belongs to the user who created it. Another user presenting the same `Mcp-Session-Id` gets `403`.
+- The license check does not use the caller's permissions, because the license Secret is not tenant data.
+
+### What a Caller Sees of a Cluster
+
+Tools that list clusters show only the clusters the caller can see. A caller who cannot list the clusters of all namespaces gets the clusters of the namespaces it can read.
+
+A caller who can get a cluster (a SveltosCluster or a CAPI Cluster) sees everything Sveltos knows about that cluster: the deployments of the profiles targeting it, its configuration, reports and the ClusterProfiles an EventTrigger generated for it. This is the same rule the Sveltos dashboard applies. RBAC cannot express it, because a ClusterSummary has a generated name and the same kind describes the deployments of ClusterProfiles and Profiles. So this data is read with the _mcp-server_ ServiceAccount, only after the caller got the cluster with its own token, and limited to the namespace and labels of that cluster.
+
+For the same reason, tools that look at a managed cluster read its kubeconfig Secret with the _mcp-server_ ServiceAccount. The caller needs to be able to get the cluster, not the Secret.
+
+Some data stays on the caller's token: the definitions of Profiles, ClusterProfiles, EventTriggers and Classifiers. A caller who cannot read a Classifier or a ManagementClusterClassifier does not see its rows in `list_classifier_managed_labels`, and the tool says how many were left out.
+
+The Sveltos installation checks (Sveltos Deployments, agent settings and groups) and the CAPI check use the _mcp-server_ ServiceAccount as well, because they do not describe tenant data. What they report about agents is limited to the clusters the caller can see.
+
+### Trying It
+
+Create a token for a ServiceAccount and add the header to each request:
+
+```bash
+TOKEN=$(kubectl create token <serviceaccount> -n <namespace>)
+
+curl -X POST http://localhost:9000/mcp/ \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "MCP-Protocol-Version: 2025-06-18" \
+  -H "Accept: application/json, text/event-stream" \
+  -H "Mcp-Session-Id: <session id>" \
+  -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"list_managed_clusters","arguments":{"name": ""}}}'
+```
+
+!!!warning
+    The token travels in clear text from the client to the _mcp-server_ unless TLS terminates in front of it. Expose the service only over TLS when you use a bearer token.
