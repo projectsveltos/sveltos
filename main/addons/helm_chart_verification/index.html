@@ -5334,6 +5334,10 @@
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>$<span class="w"> </span>cosign<span class="w"> </span>generate-key-pair
 </span></code></pre></div>
 <p>This creates <code>cosign.key</code> (private key, keep secret) and <code>cosign.pub</code> (public key).</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Sveltos does not restrict the key type. It accepts any PEM-encoded public key that Cosign can verify with. <code>cosign generate-key-pair</code> creates an ECDSA P-256 key. If your security policy requires a different algorithm, for example RSA with a key size of at least 3072 bits, create the key pair with that algorithm (for example with <code>openssl</code> and <code>cosign import-key-pair</code>) and store its public key in the Secret as <code>cosign.pub</code>. Nothing else changes on the Sveltos side.</p>
+</div>
 <h4 id="step-2-sign-the-chart">Step 2 — Sign the Chart</h4>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Push the chart to an OCI registry first</span>
 </span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>$<span class="w"> </span>helm<span class="w"> </span>push<span class="w"> </span>mychart-1.0.0.tgz<span class="w"> </span>oci://registry-1.docker.io/myorg
