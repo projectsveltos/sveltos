@@ -99,6 +99,13 @@ projectsveltos.io/serviceaccount-name: <service account name>
 projectsveltos.io/serviceaccount-namespace: <service account defined namespace>
 ```
 
+The labels follow these rules:
+
+1. A ClusterProfile/Profile with none of the two labels is a platform admin one. Sveltos does not impersonate any ServiceAccount;
+1. As soon as one of the two labels is present, both must be set to a non-empty value. Sveltos never reads an empty value as "no tenant". If only one label is set, or a value is empty, Sveltos does not deploy or remove anything and reports the problem in the `FailureMessage` of the ClusterSummary. Any resource already deployed is left untouched and the finalizer is kept, so the labels can be fixed. Remove both labels or set both;
+1. A `Profile` is namespaced and must use a ServiceAccount in its own namespace. If `projectsveltos.io/serviceaccount-namespace` is different from the Profile namespace, Sveltos reports the problem in the `FailureMessage` of the ClusterSummary and does nothing. A `ClusterProfile` can use a ServiceAccount from any namespace;
+1. Changes to the labels are always propagated to the ClusterSummaries, including when `syncMode` is `OneTime`. Adding, changing or removing a label takes effect immediately: removing both labels turns the profile into a platform admin one.
+
 If:
 
 1. Each tenant admin is a ServiceAccount in the management cluster;
@@ -139,6 +146,49 @@ Sveltos suggests using the below Kyverno ClusterPolicy, which will take care of 
                 +(projectsveltos.io/serviceaccount-namespace): '{{serviceAccountNamespace}}'
         name: add-labels
       validationFailureAction: enforce
+    ```
+
+### Referenced resources are read as the ServiceAccount
+
+When a ClusterProfile/Profile carries the ServiceAccount labels, Sveltos reads the resources it references **in the management cluster** impersonating that ServiceAccount. Kubernetes RBAC in the management cluster decides what a tenant can reference. This applies to:
+
+- ConfigMaps and Secrets referenced by `policyRefs`, `kustomizationRefs`, `valuesFrom` and `patchesFrom`, and to the Secrets holding credentials (Helm registry credentials, signature and provenance verification keys, authentication for remote URLs);
+- Flux sources (GitRepository, OCIRepository, Bucket) referenced by `policyRefs` and `kustomizationRefs`;
+- resources referenced by `templateResourceRefs`;
+- resources referenced by the `preDeployChecks`, `validateHealths` and `preDeleteChecks`.
+
+Everything else, for instance the Cluster the profile is deployed to, is read with Sveltos own permissions.
+
+The ServiceAccount needs permission to `get` each resource it references. This is different from the `RoleRequest` above, which grants permissions in the **managed clusters**. If the permission is missing, the deployment fails and the error is reported in the ClusterSummary.
+
+For instance, the ServiceAccount `foo` in the `default` namespace can reference the ConfigMaps and Secrets in the `default` namespace with the following Role and RoleBinding, created in the management cluster.
+
+!!! example ""
+    ```yaml
+    ---
+    apiVersion: rbac.authorization.k8s.io/v1
+    kind: Role
+    metadata:
+      name: foo-read-references
+      namespace: default
+    rules:
+    - apiGroups: [""]
+      resources: ["configmaps", "secrets"]
+      verbs: ["get"]
+    ---
+    apiVersion: rbac.authorization.k8s.io/v1
+    kind: RoleBinding
+    metadata:
+      name: foo-read-references
+      namespace: default
+    roleRef:
+      apiGroup: rbac.authorization.k8s.io
+      kind: Role
+      name: foo-read-references
+    subjects:
+    - kind: ServiceAccount
+      name: foo
+      namespace: default
     ```
 
 ### Example - Tenant Cluster Reservation
