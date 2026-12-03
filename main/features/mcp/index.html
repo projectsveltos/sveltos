@@ -3260,6 +3260,45 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#multi-tenancy-running-tools-with-the-callers-permissions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Multi-Tenancy: Running Tools with the Caller's Permissions
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Multi-Tenancy: Running Tools with the Caller&#x27;s Permissions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-a-caller-sees-of-a-cluster" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What a Caller Sees of a Cluster
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trying-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Trying It
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -4911,6 +4950,45 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#multi-tenancy-running-tools-with-the-callers-permissions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Multi-Tenancy: Running Tools with the Caller's Permissions
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Multi-Tenancy: Running Tools with the Caller&#x27;s Permissions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-a-caller-sees-of-a-cluster" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What a Caller Sees of a Cluster
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trying-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Trying It
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -5141,6 +5219,72 @@
 <li>Service: <em>mcp-server</em></li>
 </ul>
 <p>The service type is <em>ClusterIP</em>, which means it is only accessible from within the cluster. If you need to expose the Sveltos MCP Server to external clients, you'll need to change the service type from ClusterIP to a different type, such as LoadBalancer or NodePort.</p>
+<h2 id="multi-tenancy-running-tools-with-the-callers-permissions">Multi-Tenancy: Running Tools with the Caller's Permissions</h2>
+<p>By default every tool queries the Kubernetes API server with the ServiceAccount of the <em>mcp-server</em> pod. A caller can then see everything that ServiceAccount can see, which is not what you want when several tenants share the management cluster.</p>
+<p>Start the server with the <code>--use-bearer-token</code> argument to run the tools with the permissions of the caller instead. Every MCP request, including <code>initialize</code>, must then carry the caller's Kubernetes bearer token (ServiceAccount or OIDC):</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>-H "Authorization: Bearer &lt;token&gt;"
+</span></code></pre></div>
+<p>Without the argument the <code>Authorization</code> header is ignored and nothing changes.</p>
+<table>
+<thead>
+<tr>
+<th>Argument</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--use-bearer-token</code></td>
+<td><code>false</code></td>
+<td>Run the tools with the permissions of the caller's bearer token.</td>
+</tr>
+<tr>
+<td><code>--oidc-proxy-host</code></td>
+<td></td>
+<td>Host (<code>scheme://host:port</code>) of an authenticating proxy such as <code>kube-oidc-proxy</code> in front of the API server. The caller's token is sent there. Ignored unless <code>--use-bearer-token</code> is set.</td>
+</tr>
+<tr>
+<td><code>--oidc-proxy-ca-file</code></td>
+<td></td>
+<td>PEM CA bundle used to verify the proxy certificate. If empty, the system trust store is used.</td>
+</tr>
+<tr>
+<td><code>--oidc-proxy-api-server-host</code></td>
+<td></td>
+<td>Host header sent to the proxy (hostname or <code>hostname:port</code> of the API server), for load balancers that reject a foreign Host.</td>
+</tr>
+</tbody>
+</table>
+<p>When <code>--use-bearer-token</code> is set:</p>
+<ul>
+<li>A request without a token, or with a token the API server does not accept, gets <code>401</code>. The token is validated with a <code>SelfSubjectReview</code>, which needs Kubernetes 1.28 or later.</li>
+<li>Kubernetes RBAC decides what a caller sees: only what it could get with <code>kubectl</code>. A tool that needs something the caller cannot read reports the <code>forbidden</code> error.</li>
+<li>A session belongs to the user who created it. Another user presenting the same <code>Mcp-Session-Id</code> gets <code>403</code>.</li>
+<li>The license check does not use the caller's permissions, because the license Secret is not tenant data.</li>
+</ul>
+<h3 id="what-a-caller-sees-of-a-cluster">What a Caller Sees of a Cluster</h3>
+<p>Tools that list clusters show only the clusters the caller can see. A caller who cannot list the clusters of all namespaces gets the clusters of the namespaces it can read.</p>
+<p>A caller who can get a cluster (a SveltosCluster or a CAPI Cluster) sees everything Sveltos knows about that cluster: the deployments of the profiles targeting it, its configuration, reports and the ClusterProfiles an EventTrigger generated for it. This is the same rule the Sveltos dashboard applies. RBAC cannot express it, because a ClusterSummary has a generated name and the same kind describes the deployments of ClusterProfiles and Profiles. So this data is read with the <em>mcp-server</em> ServiceAccount, only after the caller got the cluster with its own token, and limited to the namespace and labels of that cluster.</p>
+<p>For the same reason, tools that look at a managed cluster read its kubeconfig Secret with the <em>mcp-server</em> ServiceAccount. The caller needs to be able to get the cluster, not the Secret.</p>
+<p>Some data stays on the caller's token: the definitions of Profiles, ClusterProfiles, EventTriggers and Classifiers. A caller who cannot read a Classifier or a ManagementClusterClassifier does not see its rows in <code>list_classifier_managed_labels</code>, and the tool says how many were left out.</p>
+<p>The Sveltos installation checks (Sveltos Deployments, agent settings and groups) and the CAPI check use the <em>mcp-server</em> ServiceAccount as well, because they do not describe tenant data. What they report about agents is limited to the clusters the caller can see.</p>
+<h3 id="trying-it">Trying It</h3>
+<p>Create a token for a ServiceAccount and add the header to each request:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">TOKEN</span><span class="o">=</span><span class="k">$(</span>kubectl<span class="w"> </span>create<span class="w"> </span>token<span class="w"> </span>&lt;serviceaccount&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="k">)</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>http://localhost:9000/mcp/<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"MCP-Protocol-Version: 2025-06-18"</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Accept: application/json, text/event-stream"</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Mcp-Session-Id: &lt;session id&gt;"</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"list_managed_clusters","arguments":{"name": ""}}}'</span>
+</span></code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>The token travels in clear text from the client to the <em>mcp-server</em> unless TLS terminates in front of it. Expose the service only over TLS when you use a bearer token.</p>
+</div>
 
 
   <nav class="md-tags" >
