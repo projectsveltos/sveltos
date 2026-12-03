@@ -294,6 +294,9 @@ This guide demonstrates how to create Kubernetes `Secrets` for each supported pl
       namespace: default
   ```
 
+!!! note
+    Sveltos does not restrict the SSH key type. The key in `SFTP_CERT` and the key in `SFTP_HOST_KEY` can be any type your SFTP server supports, such as RSA, ECDSA or Ed25519. If your security policy requires a specific algorithm, generate the keys accordingly.
+
 ## Output Format
 
 The collected techsupport contains:
