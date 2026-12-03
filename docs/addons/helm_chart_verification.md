@@ -170,6 +170,9 @@ $ cosign generate-key-pair
 
 This creates `cosign.key` (private key, keep secret) and `cosign.pub` (public key).
 
+!!! note
+    Sveltos does not restrict the key type. It accepts any PEM-encoded public key that Cosign can verify with. `cosign generate-key-pair` creates an ECDSA P-256 key. If your security policy requires a different algorithm, for example RSA with a key size of at least 3072 bits, create the key pair with that algorithm (for example with `openssl` and `cosign import-key-pair`) and store its public key in the Secret as `cosign.pub`. Nothing else changes on the Sveltos side.
+
 #### Step 2 — Sign the Chart
 
 ```bash
