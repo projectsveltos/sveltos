@@ -323,13 +323,13 @@ Verify namespace is created:
 
 ```
 sveltosctl show addons
-+-----------------------------+---------------+----------------+--------------+---------+-------------------------------+--------------------------------------------------+
-|           CLUSTER           | RESOURCE TYPE |   NAMESPACE    |     NAME     | VERSION |             TIME              |                     PROFILES                     |
-+-----------------------------+---------------+----------------+--------------+---------+-------------------------------+--------------------------------------------------+
-| default/clusterapi-workload | helm chart    | nats           | nats         | 1.2.9   | 2025-02-04 14:06:14 +0100 CET | ClusterProfile/nats                              |
-| default/clusterapi-workload | :Secret       | projectsveltos | sveltos-nats | N/A     | 2025-02-04 14:06:36 +0100 CET | ClusterProfile/deploy-deploy-sveltos-nats-secret |
-| default/clusterapi-workload | :Namespace    |                | mgianluc     | N/A     | 2025-02-04 14:12:03 +0100 CET | ClusterProfile/sveltos-gbv99bcdsk1aa04jkdzv      |
-+-----------------------------+---------------+----------------+--------------+---------+-------------------------------+--------------------------------------------------+
+┌─────────────────────────────┬──────────────────────────────────────────────────┬───────────┬────────────────┬──────────────┬─────────┬──────────────────────┐
+│           CLUSTER           │                     PROFILES                     │    KIND   │   NAMESPACE    │     NAME     │ VERSION │         TIME         │
+├─────────────────────────────┼──────────────────────────────────────────────────┼───────────┼────────────────┼──────────────┼─────────┼──────────────────────┤
+│ default/clusterapi-workload │ ClusterProfile/nats                              │ HelmChart │ nats           │ nats         │ 1.2.9   │ 2025-02-04T13:06:14Z │
+│ default/clusterapi-workload │ ClusterProfile/deploy-deploy-sveltos-nats-secret │ Secret    │ projectsveltos │ sveltos-nats │ -       │ 2025-02-04T13:06:36Z │
+│ default/clusterapi-workload │ ClusterProfile/sveltos-gbv99bcdsk1aa04jkdzv      │ Namespace │ -              │ mgianluc     │ -       │ 2025-02-04T13:12:03Z │
+└─────────────────────────────┴──────────────────────────────────────────────────┴───────────┴────────────────┴──────────────┴─────────┴──────────────────────┘
 ```
 
 We can now send a CloudEvent for the logout operation (note the CloudEvent type):
@@ -359,12 +359,12 @@ Verify the namespace has been deleted in response to the user logout CloudEvent:
 
 ```
 sveltosctl show addons
-+-----------------------------+---------------+----------------+--------------+---------+-------------------------------+--------------------------------------------------+
-|           CLUSTER           | RESOURCE TYPE |   NAMESPACE    |     NAME     | VERSION |             TIME              |                     PROFILES                     |
-+-----------------------------+---------------+----------------+--------------+---------+-------------------------------+--------------------------------------------------+
-| default/clusterapi-workload | helm chart    | nats           | nats         | 1.2.9   | 2025-02-04 14:06:14 +0100 CET | ClusterProfile/nats                              |
-| default/clusterapi-workload | :Secret       | projectsveltos | sveltos-nats | N/A     | 2025-02-04 14:06:36 +0100 CET | ClusterProfile/deploy-deploy-sveltos-nats-secret |
-+-----------------------------+---------------+----------------+--------------+---------+-------------------------------+--------------------------------------------------+
+┌─────────────────────────────┬──────────────────────────────────────────────────┬───────────┬────────────────┬──────────────┬─────────┬──────────────────────┐
+│           CLUSTER           │                     PROFILES                     │    KIND   │   NAMESPACE    │     NAME     │ VERSION │         TIME         │
+├─────────────────────────────┼──────────────────────────────────────────────────┼───────────┼────────────────┼──────────────┼─────────┼──────────────────────┤
+│ default/clusterapi-workload │ ClusterProfile/nats                              │ HelmChart │ nats           │ nats         │ 1.2.9   │ 2025-02-04T13:06:14Z │
+│ default/clusterapi-workload │ ClusterProfile/deploy-deploy-sveltos-nats-secret │ Secret    │ projectsveltos │ sveltos-nats │ -       │ 2025-02-04T13:06:36Z │
+└─────────────────────────────┴──────────────────────────────────────────────────┴───────────┴────────────────┴──────────────┴─────────┴──────────────────────┘
 ```
 
 ## NATS and JetStream Configuration Options

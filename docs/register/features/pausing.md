@@ -27,10 +27,10 @@ To resume operations, set the __SveltosCluster.Spec.Paused__ back to `false` or 
 
 ## See What Is Pending
 
-While a cluster is paused nothing is deployed to it, and nothing is written to it. Sveltos still evaluates, for each ClusterSummary of the cluster, which features have changes waiting to be deployed, and reports them in __Status.PendingFeatures__. A ClusterSummary is the object Sveltos creates for each ClusterProfile or Profile matching a cluster.
+While a cluster is paused, nothing is deployed to it, and nothing is written to it. Sveltos still evaluates, for each ClusterSummary of the cluster, which features have changes waiting to be deployed, and reports them in __Status.PendingFeatures__. A ClusterSummary is the object Sveltos creates for each ClusterProfile or Profile matching a cluster.
 
 ```bash
-$ kubectl get clustersummaries -n civo
+$ kubectl get clustersummary -n civo
 NAME                                         AGE   PENDING
 civo-nginx-ingress-capi-civo-cluster1        12d   Helm
 civo-baseline-app-capi-civo-cluster1         12d   Resources
@@ -44,25 +44,26 @@ The __PENDING__ column lists the features with changes waiting to be deployed. E
 - `itemsTruncated`: set to `true` when more than 50 items changed. Only the first 50 are reported;
 - `message`: set when `items` does not tell the whole story.
 
-```yaml
-status:
-  pendingFeatures:
-  - featureID: Helm
-    reason: ConfigurationChanged
-    items:
-    - kind: HelmChart
-      namespace: ingress-nginx
-      name: ingress
-      change: Changed
-      detail: 'version: 4.11.2 -> 4.11.3; values changed'
-  - featureID: Resources
-    reason: ConfigurationChanged
-    items:
-    - kind: ConfigMap
-      namespace: demo-app
-      name: app-config
-      change: Changed
-```
+!!! example "ClusterSummary status with pending features"
+    ```yaml
+    status:
+      pendingFeatures:
+      - featureID: Helm
+        reason: ConfigurationChanged
+        items:
+        - kind: HelmChart
+          namespace: ingress-nginx
+          name: ingress
+          change: Changed
+          detail: 'version: 4.11.2 -> 4.11.3; values changed'
+      - featureID: Resources
+        reason: ConfigurationChanged
+        items:
+        - kind: ConfigMap
+          namespace: demo-app
+          name: app-config
+          change: Changed
+    ```
 
 What Sveltos reports as items:
 
