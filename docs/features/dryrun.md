@@ -43,17 +43,17 @@ Below is a snippet from the sveltosctl utility.
 ```
 $ sveltosctl show dryrun
 
-+-------------------------------------+--------------------------+-----------+----------------+-----------+--------------------------------+------------------+
-|               CLUSTER               |      RESOURCE TYPE       | NAMESPACE |      NAME      |  ACTION   |            MESSAGE             | CLUSTER PROFILE  |
-+-------------------------------------+--------------------------+-----------+----------------+-----------+--------------------------------+------------------+
-| default/sveltos-management-workload | helm release             | kyverno   | kyverno-latest | Install   |                                | dryrun           |
-| default/sveltos-management-workload | helm release             | nginx     | nginx-latest   | Install   |                                | dryrun           |
-| default/sveltos-management-workload | :Pod                     | default   | nginx          | No Action | Object already deployed.       | dryrun           |
-|                                     |                          |           |                |           | And policy referenced by       |                  |
-|                                     |                          |           |                |           | ClusterProfile has not changed |                  |
-|                                     |                          |           |                |           | since last deployment.         |                  |
-| default/sveltos-management-workload | kyverno.io:ClusterPolicy |           | no-gateway     | Create    |                                | dryrun           |
-+-------------------------------------+--------------------------+-----------+----------------+-----------+--------------------------------+------------------+
+┌─────────────────────────────────────┬───────────────────────┬──────────────────────────┬───────────┬────────────────┬───────────┬────────────────────────────────┐
+│               CLUSTER               │        PROFILE        │           KIND           │ NAMESPACE │      NAME      │   ACTION  │            MESSAGE             │
+├─────────────────────────────────────┼───────────────────────┼──────────────────────────┼───────────┼────────────────┼───────────┼────────────────────────────────┤
+│ default/sveltos-management-workload │ ClusterProfile/dryrun │ HelmChart                │ kyverno   │ kyverno-latest │ Install   │ -                              │
+│ default/sveltos-management-workload │ ClusterProfile/dryrun │ HelmChart                │ nginx     │ nginx-latest   │ Install   │ -                              │
+│ default/sveltos-management-workload │ ClusterProfile/dryrun │ Pod                      │ default   │ nginx          │ No Action │ Object already deployed.       │
+│                                     │                       │                          │           │                │           │ And policy referenced by       │
+│                                     │                       │                          │           │                │           │ ClusterProfile has not changed │
+│                                     │                       │                          │           │                │           │ since last deployment.         │
+│ default/sveltos-management-workload │ ClusterProfile/dryrun │ ClusterPolicy.kyverno.io │ -         │ no-gateway     │ Create    │ -                              │
+└─────────────────────────────────────┴───────────────────────┴──────────────────────────┴───────────┴────────────────┴───────────┴────────────────────────────────┘
 ```
 
 To view **detailed** line-by-line changes for each resource, use the `--raw-diff` option with the `sveltosctl show dryrun` command.
@@ -95,17 +95,17 @@ Sveltos can also detect changes to deployed Helm charts:
 
 ```
 $ sveltosctl show dryrun
-+-----------------------------+---------------+------------+----------------+---------------+--------------------------------+-----------------------------------+
-|           CLUSTER           | RESOURCE TYPE | NAMESPACE  |      NAME      |    ACTION     |            MESSAGE             |              PROFILE              |
-+-----------------------------+---------------+------------+----------------+---------------+--------------------------------+-----------------------------------+
-| default/clusterapi-workload | helm release  | kyverno    | kyverno-latest | Update Values | use --raw-diff to see full     | ClusterProfile/deploy-kyverno     |
-|                             |               |            |                |               | diff for helm values           |                                   |
-| default/clusterapi-workload | helm release  | prometheus | prometheus     | Upgrade       | Current version: "23.4.0".     | ClusterProfile/prometheus-grafana |
-|                             |               |            |                |               | Would move to version:         |                                   |
-|                             |               |            |                |               | "26.0.0"                       |                                   |
-| default/clusterapi-workload | helm release  | grafana    | grafana        | Upgrade       | Current version: "6.58.9".     | ClusterProfile/prometheus-grafana |
-|                             |               |            |                |               | Would move to version: "8.6.4" |                                   |
-+-----------------------------+---------------+------------+----------------+---------------+--------------------------------+-----------------------------------+
+┌─────────────────────────────┬───────────────────────────────────┬───────────┬────────────┬────────────────┬───────────────┬────────────────────────────────┐
+│           CLUSTER           │              PROFILE              │    KIND   │ NAMESPACE  │      NAME      │     ACTION    │            MESSAGE             │
+├─────────────────────────────┼───────────────────────────────────┼───────────┼────────────┼────────────────┼───────────────┼────────────────────────────────┤
+│ default/clusterapi-workload │ ClusterProfile/deploy-kyverno     │ HelmChart │ kyverno    │ kyverno-latest │ Update Values │ use --raw-diff to see full     │
+│                             │                                   │           │            │                │               │ diff for helm values           │
+│ default/clusterapi-workload │ ClusterProfile/prometheus-grafana │ HelmChart │ prometheus │ prometheus     │ Upgrade       │ Current version: "23.4.0".     │
+│                             │                                   │           │            │                │               │ Would move to version:         │
+│                             │                                   │           │            │                │               │ "26.0.0"                       │
+│ default/clusterapi-workload │ ClusterProfile/prometheus-grafana │ HelmChart │ grafana    │ grafana        │ Upgrade       │ Current version: "6.58.9".     │
+│                             │                                   │           │            │                │               │ Would move to version: "8.6.4" │
+└─────────────────────────────┴───────────────────────────────────┴───────────┴────────────┴────────────────┴───────────────┴────────────────────────────────┘
 ```
 
 ```

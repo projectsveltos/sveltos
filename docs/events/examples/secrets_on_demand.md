@@ -142,10 +142,10 @@ Sveltos will detect that and generate a `ConfigMap` in the `projectsveltos` name
 
  ```bash
  $ sveltosctl show addons
- +-----------------------------+---------------+-----------+-------------------+---------+-------------------------------+---------------------------------------------+
- |           CLUSTER           | RESOURCE TYPE | NAMESPACE |       NAME        | VERSION |             TIME              |                  PROFILES                   |
- +-----------------------------+---------------+-----------+-------------------+---------+-------------------------------+---------------------------------------------+
- | default/workload            | :Secret       | eng       | login-credentials | N/A     | 2025-02-28 14:23:08 +0100 CET | ClusterProfile/sveltos-lbh9me2lr77gokea2u5u |
- | default/workload            | :Secret       | hr        | login-credentials | N/A     | 2025-02-28 14:23:08 +0100 CET | ClusterProfile/sveltos-lbh9me2lr77gokea2u5u |
- +-----------------------------+---------------+-----------+-------------------+---------+-------------------------------+---------------------------------------------+
+ ┌──────────────────┬─────────────────────────────────────────────┬────────┬───────────┬───────────────────┬─────────┬──────────────────────┐
+ │     CLUSTER      │                   PROFILES                  │  KIND  │ NAMESPACE │        NAME       │ VERSION │         TIME         │
+ ├──────────────────┼─────────────────────────────────────────────┼────────┼───────────┼───────────────────┼─────────┼──────────────────────┤
+ │ default/workload │ ClusterProfile/sveltos-lbh9me2lr77gokea2u5u │ Secret │ eng       │ login-credentials │ -       │ 2025-02-28T13:23:08Z │
+ │ default/workload │ ClusterProfile/sveltos-lbh9me2lr77gokea2u5u │ Secret │ hr        │ login-credentials │ -       │ 2025-02-28T13:23:08Z │
+ └──────────────────┴─────────────────────────────────────────────┴────────┴───────────┴───────────────────┴─────────┴──────────────────────┘
  ```

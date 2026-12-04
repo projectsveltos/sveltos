@@ -64,18 +64,18 @@ Verify two Postgres instances (one in the `pre-production` namespace and the oth
 
 ```
 sveltosctl show addons
-+------------------------------------------+-----------------+-------------------------+-------------------------+---------+--------------------------------+-----------------------------------------------+
-|                 CLUSTER                  |  RESOURCE TYPE  |        NAMESPACE        |          NAME           | VERSION |              TIME              |                   PROFILES                    |
-+------------------------------------------+-----------------+-------------------------+-------------------------+---------+--------------------------------+-----------------------------------------------+
-| managed-services/managed-service-cluster | :Secret         | pre-production-services | postgres-secret         | N/A     | 2024-07-29 14:20:20 +0200 CEST | ClusterProfile/deploy-pre-production-postgres |
-| managed-services/managed-service-cluster | apps:Deployment | pre-production-services | postgresql              | N/A     | 2024-07-29 14:20:21 +0200 CEST | ClusterProfile/deploy-pre-production-postgres |
-| managed-services/managed-service-cluster | :Service        | pre-production-services | postgresql              | N/A     | 2024-07-29 14:20:22 +0200 CEST | ClusterProfile/deploy-pre-production-postgres |
-| managed-services/managed-service-cluster | :Namespace      |                         | production-services     | N/A     | 2024-07-29 14:20:04 +0200 CEST | ClusterProfile/deploy-production-postgres     |
-| managed-services/managed-service-cluster | :Secret         | production-services     | postgres-secret         | N/A     | 2024-07-29 14:20:06 +0200 CEST | ClusterProfile/deploy-production-postgres     |
-| managed-services/managed-service-cluster | apps:Deployment | production-services     | postgresql              | N/A     | 2024-07-29 14:20:07 +0200 CEST | ClusterProfile/deploy-production-postgres     |
-| managed-services/managed-service-cluster | :Service        | production-services     | postgresql              | N/A     | 2024-07-29 14:20:08 +0200 CEST | ClusterProfile/deploy-production-postgres     |
-| managed-services/managed-service-cluster | :Namespace      |                         | pre-production-services | N/A     | 2024-07-29 14:20:18 +0200 CEST | ClusterProfile/deploy-pre-production-postgres |
-+------------------------------------------+-----------------+-------------------------+-------------------------+---------+--------------------------------+-----------------------------------------------+
+┌──────────────────────────────────────────┬───────────────────────────────────────────────┬─────────────────┬─────────────────────────┬─────────────────────────┬─────────┬──────────────────────┐
+│                 CLUSTER                  │                    PROFILES                   │       KIND      │        NAMESPACE        │           NAME          │ VERSION │         TIME         │
+├──────────────────────────────────────────┼───────────────────────────────────────────────┼─────────────────┼─────────────────────────┼─────────────────────────┼─────────┼──────────────────────┤
+│ managed-services/managed-service-cluster │ ClusterProfile/deploy-pre-production-postgres │ Secret          │ pre-production-services │ postgres-secret         │ -       │ 2024-07-29T12:20:20Z │
+│ managed-services/managed-service-cluster │ ClusterProfile/deploy-pre-production-postgres │ Deployment.apps │ pre-production-services │ postgresql              │ -       │ 2024-07-29T12:20:21Z │
+│ managed-services/managed-service-cluster │ ClusterProfile/deploy-pre-production-postgres │ Service         │ pre-production-services │ postgresql              │ -       │ 2024-07-29T12:20:22Z │
+│ managed-services/managed-service-cluster │ ClusterProfile/deploy-production-postgres     │ Namespace       │ -                       │ production-services     │ -       │ 2024-07-29T12:20:04Z │
+│ managed-services/managed-service-cluster │ ClusterProfile/deploy-production-postgres     │ Secret          │ production-services     │ postgres-secret         │ -       │ 2024-07-29T12:20:06Z │
+│ managed-services/managed-service-cluster │ ClusterProfile/deploy-production-postgres     │ Deployment.apps │ production-services     │ postgresql              │ -       │ 2024-07-29T12:20:07Z │
+│ managed-services/managed-service-cluster │ ClusterProfile/deploy-production-postgres     │ Service         │ production-services     │ postgresql              │ -       │ 2024-07-29T12:20:08Z │
+│ managed-services/managed-service-cluster │ ClusterProfile/deploy-pre-production-postgres │ Namespace       │ -                       │ pre-production-services │ -       │ 2024-07-29T12:20:18Z │
+└──────────────────────────────────────────┴───────────────────────────────────────────────┴─────────────────┴─────────────────────────┴─────────────────────────┴─────────┴──────────────────────┘
 ```
 
 ## Fetch Postgres info
