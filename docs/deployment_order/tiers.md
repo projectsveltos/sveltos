@@ -138,11 +138,11 @@ The `kyverno` ClusterProfile (tier:50) overrides the default `validation-and-mon
 The snippet below shows a sample cluster state after applying both ClusterProfiles.
 
 ```
-+-----------------------------+---------------+------------+----------------+---------+--------------------------------+------------------------------------------+
-|           CLUSTER           | RESOURCE TYPE | NAMESPACE  |      NAME      | VERSION |              TIME              |                 PROFILES                 |
-+-----------------------------+---------------+------------+----------------+---------+--------------------------------+------------------------------------------+
-| default/clusterapi-workload | helm chart    | prometheus | prometheus     | 23.4.0  | 2024-05-14 12:48:20 +0200 CEST | ClusterProfile/validation-and-monitoring |
-| default/clusterapi-workload | helm chart    | grafana    | grafana        | 6.58.9  | 2024-05-14 12:48:31 +0200 CEST | ClusterProfile/validation-and-monitoring |
-| default/clusterapi-workload | helm chart    | kyverno    | kyverno-latest | 3.1.4   | 2024-05-14 13:01:55 +0200 CEST | ClusterProfile/kyverno                   |
-+-----------------------------+---------------+------------+----------------+---------+--------------------------------+------------------------------------------+
+┌─────────────────────────────┬──────────────────────────────────────────┬───────────┬────────────┬────────────────┬─────────┬──────────────────────┐
+│           CLUSTER           │                 PROFILES                 │    KIND   │ NAMESPACE  │      NAME      │ VERSION │         TIME         │
+├─────────────────────────────┼──────────────────────────────────────────┼───────────┼────────────┼────────────────┼─────────┼──────────────────────┤
+│ default/clusterapi-workload │ ClusterProfile/validation-and-monitoring │ HelmChart │ prometheus │ prometheus     │ 23.4.0  │ 2024-05-14T10:48:20Z │
+│ default/clusterapi-workload │ ClusterProfile/validation-and-monitoring │ HelmChart │ grafana    │ grafana        │ 6.58.9  │ 2024-05-14T10:48:31Z │
+│ default/clusterapi-workload │ ClusterProfile/kyverno                   │ HelmChart │ kyverno    │ kyverno-latest │ 3.1.4   │ 2024-05-14T11:01:55Z │
+└─────────────────────────────┴──────────────────────────────────────────┴───────────┴────────────┴────────────────┴─────────┴──────────────────────┘
 ```

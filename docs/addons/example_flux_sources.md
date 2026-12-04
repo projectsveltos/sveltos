@@ -73,20 +73,20 @@ The `ClusterProfile` targets clusters with the __env=fv__ label and fetches rele
 
 ```
 $ sveltosctl show addons
-+-----------------------------+----------------------------------------------+-----------+---------------------------------------+---------+-------------------------------+-------------------------------------+
-|           CLUSTER           |                RESOURCE TYPE                 | NAMESPACE |                 NAME                  | VERSION |             TIME              |              PROFILES               |
-+-----------------------------+----------------------------------------------+-----------+---------------------------------------+---------+-------------------------------+-------------------------------------+
-| default/clusterapi-workload | :ConfigMap                                   | default   | nginx-ingress-leader                  | N/A     | 2024-03-23 11:43:10 +0100 CET | ClusterProfile/deploy-nginx-ingress |
-| default/clusterapi-workload | rbac.authorization.k8s.io:ClusterRole        |           | nginx-stable-nginx-ingress            | N/A     | 2024-03-23 11:43:10 +0100 CET | ClusterProfile/deploy-nginx-ingress |
-| default/clusterapi-workload | rbac.authorization.k8s.io:RoleBinding        | default   | nginx-stable-nginx-ingress            | N/A     | 2024-03-23 11:43:10 +0100 CET | ClusterProfile/deploy-nginx-ingress |
-| default/clusterapi-workload | apps:Deployment                              | default   | nginx-stable-nginx-ingress-controller | N/A     | 2024-03-23 11:43:10 +0100 CET | ClusterProfile/deploy-nginx-ingress |
-| default/clusterapi-workload | :ServiceAccount                              | default   | nginx-stable-nginx-ingress            | N/A     | 2024-03-23 11:43:10 +0100 CET | ClusterProfile/deploy-nginx-ingress |
-| default/clusterapi-workload | :ConfigMap                                   | default   | nginx-stable-nginx-ingress            | N/A     | 2024-03-23 11:43:10 +0100 CET | ClusterProfile/deploy-nginx-ingress |
-| default/clusterapi-workload | rbac.authorization.k8s.io:ClusterRoleBinding |           | nginx-stable-nginx-ingress            | N/A     | 2024-03-23 11:43:10 +0100 CET | ClusterProfile/deploy-nginx-ingress |
-| default/clusterapi-workload | rbac.authorization.k8s.io:Role               | default   | nginx-stable-nginx-ingress            | N/A     | 2024-03-23 11:43:10 +0100 CET | ClusterProfile/deploy-nginx-ingress |
-| default/clusterapi-workload | :Service                                     | default   | nginx-stable-nginx-ingress-controller | N/A     | 2024-03-23 11:43:10 +0100 CET | ClusterProfile/deploy-nginx-ingress |
-| default/clusterapi-workload | networking.k8s.io:IngressClass               |           | nginx                                 | N/A     | 2024-03-23 11:43:10 +0100 CET | ClusterProfile/deploy-nginx-ingress |
-+-----------------------------+----------------------------------------------+-----------+---------------------------------------+---------+-------------------------------+-------------------------------------+
+┌─────────────────────────────┬─────────────────────────────────────┬──────────────────────────────────────────────┬───────────┬───────────────────────────────────────┬─────────┬──────────────────────┐
+│           CLUSTER           │               PROFILES              │                     KIND                     │ NAMESPACE │                  NAME                 │ VERSION │         TIME         │
+├─────────────────────────────┼─────────────────────────────────────┼──────────────────────────────────────────────┼───────────┼───────────────────────────────────────┼─────────┼──────────────────────┤
+│ default/clusterapi-workload │ ClusterProfile/deploy-nginx-ingress │ ConfigMap                                    │ default   │ nginx-ingress-leader                  │ -       │ 2024-03-23T10:43:10Z │
+│ default/clusterapi-workload │ ClusterProfile/deploy-nginx-ingress │ ClusterRole.rbac.authorization.k8s.io        │ -         │ nginx-stable-nginx-ingress            │ -       │ 2024-03-23T10:43:10Z │
+│ default/clusterapi-workload │ ClusterProfile/deploy-nginx-ingress │ RoleBinding.rbac.authorization.k8s.io        │ default   │ nginx-stable-nginx-ingress            │ -       │ 2024-03-23T10:43:10Z │
+│ default/clusterapi-workload │ ClusterProfile/deploy-nginx-ingress │ Deployment.apps                              │ default   │ nginx-stable-nginx-ingress-controller │ -       │ 2024-03-23T10:43:10Z │
+│ default/clusterapi-workload │ ClusterProfile/deploy-nginx-ingress │ ServiceAccount                               │ default   │ nginx-stable-nginx-ingress            │ -       │ 2024-03-23T10:43:10Z │
+│ default/clusterapi-workload │ ClusterProfile/deploy-nginx-ingress │ ConfigMap                                    │ default   │ nginx-stable-nginx-ingress            │ -       │ 2024-03-23T10:43:10Z │
+│ default/clusterapi-workload │ ClusterProfile/deploy-nginx-ingress │ ClusterRoleBinding.rbac.authorization.k8s.io │ -         │ nginx-stable-nginx-ingress            │ -       │ 2024-03-23T10:43:10Z │
+│ default/clusterapi-workload │ ClusterProfile/deploy-nginx-ingress │ Role.rbac.authorization.k8s.io               │ default   │ nginx-stable-nginx-ingress            │ -       │ 2024-03-23T10:43:10Z │
+│ default/clusterapi-workload │ ClusterProfile/deploy-nginx-ingress │ Service                                      │ default   │ nginx-stable-nginx-ingress-controller │ -       │ 2024-03-23T10:43:10Z │
+│ default/clusterapi-workload │ ClusterProfile/deploy-nginx-ingress │ IngressClass.networking.k8s.io               │ -         │ nginx                                 │ -       │ 2024-03-23T10:43:10Z │
+└─────────────────────────────┴─────────────────────────────────────┴──────────────────────────────────────────────┴───────────┴───────────────────────────────────────┴─────────┴──────────────────────┘
 ```
 
 ## Example: Deploy Kyverno policies with Flux and Sveltos
@@ -175,14 +175,14 @@ The Kyverno Helm chart and all the Kyverno policies contained in the Git reposit
 
 ```
 $ sveltosctl show addons
-+-----------------------------+--------------------------+-----------+---------------------------+---------+-------------------------------+----------------------------------------+
-|           CLUSTER           |      RESOURCE TYPE       | NAMESPACE |           NAME            | VERSION |             TIME              |                PROFILES                |
-+-----------------------------+--------------------------+-----------+---------------------------+---------+-------------------------------+----------------------------------------+
-| default/clusterapi-workload | helm chart               | kyverno   | kyverno-latest            | 3.2.5   | 2024-03-23 11:39:30 +0100 CET | ClusterProfile/deploy-kyverno          |
-| default/clusterapi-workload | kyverno.io:ClusterPolicy |           | restrict-image-registries | N/A     | 2024-03-23 11:40:11 +0100 CET | ClusterProfile/deploy-kyverno-policies |
-| default/clusterapi-workload | kyverno.io:ClusterPolicy |           | disallow-latest-tag       | N/A     | 2024-03-23 11:40:11 +0100 CET | ClusterProfile/deploy-kyverno-policies |
-| default/clusterapi-workload | kyverno.io:ClusterPolicy |           | require-ro-rootfs         | N/A     | 2024-03-23 11:40:11 +0100 CET | ClusterProfile/deploy-kyverno-policies |
-+-----------------------------+--------------------------+-----------+---------------------------+---------+-------------------------------+----------------------------------------+
+┌─────────────────────────────┬────────────────────────────────────────┬──────────────────────────┬───────────┬───────────────────────────┬─────────┬──────────────────────┐
+│           CLUSTER           │                PROFILES                │           KIND           │ NAMESPACE │            NAME           │ VERSION │         TIME         │
+├─────────────────────────────┼────────────────────────────────────────┼──────────────────────────┼───────────┼───────────────────────────┼─────────┼──────────────────────┤
+│ default/clusterapi-workload │ ClusterProfile/deploy-kyverno          │ HelmChart                │ kyverno   │ kyverno-latest            │ 3.2.5   │ 2024-03-23T10:39:30Z │
+│ default/clusterapi-workload │ ClusterProfile/deploy-kyverno-policies │ ClusterPolicy.kyverno.io │ -         │ restrict-image-registries │ -       │ 2024-03-23T10:40:11Z │
+│ default/clusterapi-workload │ ClusterProfile/deploy-kyverno-policies │ ClusterPolicy.kyverno.io │ -         │ disallow-latest-tag       │ -       │ 2024-03-23T10:40:11Z │
+│ default/clusterapi-workload │ ClusterProfile/deploy-kyverno-policies │ ClusterPolicy.kyverno.io │ -         │ require-ro-rootfs         │ -       │ 2024-03-23T10:40:11Z │
+└─────────────────────────────┴────────────────────────────────────────┴──────────────────────────┴───────────┴───────────────────────────┴─────────┴──────────────────────┘
 ```
 
 ## Example: Reference Helm Charts from Flux Sources

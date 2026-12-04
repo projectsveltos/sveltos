@@ -52,12 +52,12 @@ spec:
 ```bash
 $ sveltosctl show addons
 
-+-----------------------------+-----------------+-----------+------------+---------+-------------------------------+------------------+
-|           CLUSTER           |  RESOURCE TYPE  | NAMESPACE |    NAME    | VERSION |             TIME              | CLUSTER PROFILES |
-+-----------------------------+-----------------+-----------+------------+---------+-------------------------------+------------------+
-| default/clusterapi-workload | apps:Deployment | todo      | postgresql | N/A     | 2023-08-20 08:23:11 -0700 PDT | postgresql       |
-| default/clusterapi-workload | :Service        | todo      | postgresql | N/A     | 2023-08-20 08:23:11 -0700 PDT | postgresql       |
-+-----------------------------+-----------------+-----------+------------+---------+-------------------------------+------------------+
+┌─────────────────────────────┬───────────────────────────┬─────────────────┬───────────┬────────────┬─────────┬──────────────────────┐
+│           CLUSTER           │          PROFILES         │       KIND      │ NAMESPACE │    NAME    │ VERSION │         TIME         │
+├─────────────────────────────┼───────────────────────────┼─────────────────┼───────────┼────────────┼─────────┼──────────────────────┤
+│ default/clusterapi-workload │ ClusterProfile/postgresql │ Deployment.apps │ todo      │ postgresql │ -       │ 2023-08-20T15:23:11Z │
+│ default/clusterapi-workload │ ClusterProfile/postgresql │ Service         │ todo      │ postgresql │ -       │ 2023-08-20T15:23:11Z │
+└─────────────────────────────┴───────────────────────────┴─────────────────┴───────────┴────────────┴─────────┴──────────────────────┘
 ```
 
 ### Create a Table in the database
@@ -115,13 +115,13 @@ As soon as the PostgreSQL Deployment is `healthy`, Sveltos will deploy the Job. 
 
 ```bash
 $ sveltosctl show addons
-+-----------------------------+-----------------+-----------+------------+---------+-------------------------------+------------------------------+
-|           CLUSTER           |  RESOURCE TYPE  | NAMESPACE |    NAME    | VERSION |             TIME              |       CLUSTER PROFILES       |
-+-----------------------------+-----------------+-----------+------------+---------+-------------------------------+------------------------------+
-| default/clusterapi-workload | apps:Deployment | todo      | postgresql | N/A     | 2023-08-20 08:23:11 -0700 PDT | postgresql                   |
-| default/clusterapi-workload | :Service        | todo      | postgresql | N/A     | 2023-08-20 08:23:11 -0700 PDT | postgresql                   |
-| default/clusterapi-workload | batch:Job       | todo      | todo-table | N/A     | 2023-08-20 08:30:19 -0700 PDT | sveltos-2gv4dh8dl5fqy2z0amnx |
-+-----------------------------+-----------------+-----------+------------+---------+-------------------------------+------------------------------+
+┌─────────────────────────────┬─────────────────────────────────────────────┬─────────────────┬───────────┬────────────┬─────────┬──────────────────────┐
+│           CLUSTER           │                   PROFILES                  │       KIND      │ NAMESPACE │    NAME    │ VERSION │         TIME         │
+├─────────────────────────────┼─────────────────────────────────────────────┼─────────────────┼───────────┼────────────┼─────────┼──────────────────────┤
+│ default/clusterapi-workload │ ClusterProfile/postgresql                   │ Deployment.apps │ todo      │ postgresql │ -       │ 2023-08-20T15:23:11Z │
+│ default/clusterapi-workload │ ClusterProfile/postgresql                   │ Service         │ todo      │ postgresql │ -       │ 2023-08-20T15:23:11Z │
+│ default/clusterapi-workload │ ClusterProfile/sveltos-2gv4dh8dl5fqy2z0amnx │ Job.batch       │ todo      │ todo-table │ -       │ 2023-08-20T15:30:19Z │
+└─────────────────────────────┴─────────────────────────────────────────────┴─────────────────┴───────────┴────────────┴─────────┴──────────────────────┘
 ```
 
 ### Deploy todo App
@@ -175,17 +175,17 @@ With the ConfigMap __todo-app__ containing the todo app (ServiceAccount, Deploym
 
 ```bash
 $ sveltosctl show addons
-+-----------------------------+---------------------------+-----------+-------------+---------+-------------------------------+------------------------------+
-|           CLUSTER           |       RESOURCE TYPE       | NAMESPACE |    NAME     | VERSION |             TIME              |       CLUSTER PROFILES       |
-+-----------------------------+---------------------------+-----------+-------------+---------+-------------------------------+------------------------------+
-| default/clusterapi-workload | apps:Deployment           | todo      | postgresql  | N/A     | 2023-08-20 08:23:11 -0700 PDT | postgresql                   |
-| default/clusterapi-workload | :Service                  | todo      | postgresql  | N/A     | 2023-08-20 08:23:11 -0700 PDT | postgresql                   |
-| default/clusterapi-workload | batch:Job                 | todo      | todo-table  | N/A     | 2023-08-20 08:30:19 -0700 PDT | sveltos-2gv4dh8dl5fqy2z0amnx |
-| default/clusterapi-workload | :Service                  | todo      | todo-gitops | N/A     | 2023-08-20 08:36:17 -0700 PDT | sveltos-n7201iyuxbsyra94r59f |
-| default/clusterapi-workload | :ServiceAccount           | todo      | todo-gitops | N/A     | 2023-08-20 08:36:17 -0700 PDT | sveltos-n7201iyuxbsyra94r59f |
-| default/clusterapi-workload | apps:Deployment           | todo      | todo-gitops | N/A     | 2023-08-20 08:36:17 -0700 PDT | sveltos-n7201iyuxbsyra94r59f |
-| default/clusterapi-workload | networking.k8s.io:Ingress | todo      | todo        | N/A     | 2023-08-20 08:36:17 -0700 PDT | sveltos-n7201iyuxbsyra94r59f |
-+-----------------------------+---------------------------+-----------+-------------+---------+-------------------------------+------------------------------+
+┌─────────────────────────────┬─────────────────────────────────────────────┬───────────────────────────┬───────────┬─────────────┬─────────┬──────────────────────┐
+│           CLUSTER           │                   PROFILES                  │            KIND           │ NAMESPACE │     NAME    │ VERSION │         TIME         │
+├─────────────────────────────┼─────────────────────────────────────────────┼───────────────────────────┼───────────┼─────────────┼─────────┼──────────────────────┤
+│ default/clusterapi-workload │ ClusterProfile/postgresql                   │ Deployment.apps           │ todo      │ postgresql  │ -       │ 2023-08-20T15:23:11Z │
+│ default/clusterapi-workload │ ClusterProfile/postgresql                   │ Service                   │ todo      │ postgresql  │ -       │ 2023-08-20T15:23:11Z │
+│ default/clusterapi-workload │ ClusterProfile/sveltos-2gv4dh8dl5fqy2z0amnx │ Job.batch                 │ todo      │ todo-table  │ -       │ 2023-08-20T15:30:19Z │
+│ default/clusterapi-workload │ ClusterProfile/sveltos-n7201iyuxbsyra94r59f │ Service                   │ todo      │ todo-gitops │ -       │ 2023-08-20T15:36:17Z │
+│ default/clusterapi-workload │ ClusterProfile/sveltos-n7201iyuxbsyra94r59f │ ServiceAccount            │ todo      │ todo-gitops │ -       │ 2023-08-20T15:36:17Z │
+│ default/clusterapi-workload │ ClusterProfile/sveltos-n7201iyuxbsyra94r59f │ Deployment.apps           │ todo      │ todo-gitops │ -       │ 2023-08-20T15:36:17Z │
+│ default/clusterapi-workload │ ClusterProfile/sveltos-n7201iyuxbsyra94r59f │ Ingress.networking.k8s.io │ todo      │ todo        │ -       │ 2023-08-20T15:36:17Z │
+└─────────────────────────────┴─────────────────────────────────────────────┴───────────────────────────┴───────────┴─────────────┴─────────┴──────────────────────┘
 ```
 
 ### Write Entry to Database
