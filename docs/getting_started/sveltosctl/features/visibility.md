@@ -308,3 +308,57 @@ Usage:
      --profile=<name>        Show only the unhealthy resources reported through the (Cluster)Profile with this name.
                              Resources no profile owns are not displayed. If not specified all profiles are considered.
 ```
+
+### show pending-features
+
+When a cluster is [paused](../../../register/features/pausing.md), Sveltos does not deploy to it: a change to a ClusterProfile or Profile, or to a ConfigMap or Secret it references, waits until the cluster is resumed. *show pending-features* displays what is waiting, so you can see what will be deployed once the cluster is resumed.
+
+The displayed information are:
+
+- The CAPI/Sveltos Cluster in the form namespace/name;
+- The (Cluster)Profile that has the change, in the form kind/name;
+- The feature with the change (`Helm`, `Resources` or `Kustomize`);
+- Why the feature has pending changes (`ConfigurationChanged`, `NotDeployed`, `PendingRemoval` or `EvaluationFailed`);
+- The kind, namespace and name of the item that changed. A Helm chart has kind `HelmChart`, and its namespace and name are the ones of the release. The kind is in the form Kind.group (just Kind for resources in the core group);
+- What happened to the item (`Added`, `Removed` or `Changed`), with more details between parentheses when there are any. For a Helm chart these are the version and whether the values or the patches changed.
+
+```bash
+$ sveltosctl show pending-features --namespace=civo --cluster=civo-cluster1
+┌────────────────────┬───────────────────────────────────┬───────────┬──────────────────────┬───────────┬───────────────┬─────────────────┬─────────────────────────────────────────────────────┐
+│      CLUSTER       │              PROFILE              │  FEATURE  │        REASON        │    KIND   │   NAMESPACE   │       NAME      │                        CHANGE                       │
+├────────────────────┼───────────────────────────────────┼───────────┼──────────────────────┼───────────┼───────────────┼─────────────────┼─────────────────────────────────────────────────────┤
+│ civo/civo-cluster1 │ ClusterProfile/civo-nginx-ingress │ Helm      │ ConfigurationChanged │ HelmChart │ ingress-nginx │ ingress         │ Changed (version: 4.11.2 -> 4.11.3; values changed) │
+│ civo/civo-cluster1 │ ClusterProfile/civo-baseline-app  │ Resources │ ConfigurationChanged │ ConfigMap │ demo-app      │ app-config      │ Changed                                             │
+│ civo/civo-cluster1 │ ClusterProfile/civo-baseline-app  │ Resources │ ConfigurationChanged │ Secret    │ demo-app      │ app-credentials │ Added                                               │
+│ civo/civo-cluster1 │ ClusterProfile/civo-cleanup       │ Helm      │ PendingRemoval       │ HelmChart │ kyverno       │ kyverno         │ Removed                                             │
+└────────────────────┴───────────────────────────────────┴───────────┴──────────────────────┴───────────┴───────────────┴─────────────────┴─────────────────────────────────────────────────────┘
+```
+
+There is one row for each item. When a change cannot be attributed to an item, the feature is displayed on a single row: the KIND, NAMESPACE and NAME cells display `-` and the CHANGE cell explains why. For instance when the change is in the settings of the profile, or in content fetched from a remote URL.
+
+Only the clusters with pending features are displayed. When nothing is pending, a note below the table says so. A note also tells when a feature has more changed items than Sveltos reports (50 for each feature), so that an incomplete list is never mistaken for a complete one.
+
+!!! note
+    Pending features are reported only while the cluster is paused. After the cluster is resumed Sveltos deploys the changes and the list is empty. See [Pause Cluster](../../../register/features/pausing.md#see-what-is-pending) for how Sveltos evaluates them.
+
+*show pending-features* allows filtering by:
+
+- clusters' namespace
+- clusters' name
+- clusters' type (`Capi` or `Sveltos`)
+- profile name
+
+```
+$ sveltosctl show pending-features --help
+Usage:
+  sveltosctl show pending-features [options] [--namespace=<name>] [--cluster=<name>] [--cluster-type=<type>] [--profile=<name>] [--verbose]
+
+     --namespace=<name>      Show pending features of clusters in this namespace.
+                             If not specified all namespaces are considered.
+     --cluster=<name>        Show pending features of cluster with name.
+                             If not specified all cluster names are considered.
+     --cluster-type=<type>   Show pending features of clusters with this type
+                             (Capi or Sveltos). If not specified all cluster types are considered.
+     --profile=<name>        Show only the pending features of the (Cluster)Profile with this name.
+                             If not specified all profiles are considered.
+```
