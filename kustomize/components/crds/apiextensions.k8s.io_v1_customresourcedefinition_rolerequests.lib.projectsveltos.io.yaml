@@ -90,6 +90,19 @@ spec:
                   associated to ServiceAccount. If not specified, default value is used
                 format: int64
                 type: integer
+              managedClusterServiceAccountNamespace:
+                description: |-
+                  ManagedClusterServiceAccountNamespace is the namespace, in each matching managed cluster,
+                  where the ServiceAccount representing the tenant admin is created.
+                  If not set, the Sveltos namespace is used.
+                  The namespace is created if it does not exist. If it already exists, it is used as is.
+                  For a given tenant admin (ServiceAccountNamespace/ServiceAccountName) and managed cluster,
+                  all RoleRequests matching that cluster must resolve to the same namespace. The first
+                  RoleRequest deployed in a cluster decides it; any RoleRequest asking for a different
+                  namespace reports a failure for that cluster.
+                maxLength: 63
+                pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
+                type: string
               roleRefs:
                 description: |-
                   RoleRefs references all the Secret/ConfigMaps containing kubernetes

@@ -1,4 +1,4 @@
-TAG ?= v1.18.0
+TAG ?= main
 
 generate-manifest:
 	scripts/generate_manifest.sh ${TAG}
