@@ -192,7 +192,7 @@ Per-managed-cluster Deployments (**running in the management cluster**):
   drift-detection-manager-<cluster>  ──► connects to managed cluster API (if needed)
 ```
 
-**RBAC in managed clusters:** None. Sveltos creates no `ServiceAccount`, `ClusterRole`, or `Deployment` in managed clusters. The only requirement is that the kubeconfig for each managed cluster — stored as a `Secret` in the management cluster and referenced by `SveltosCluster` — grants the permissions Sveltos needs.
+**RBAC in managed clusters:** None. Sveltos creates no `ServiceAccount`, `ClusterRole`, or `Deployment` in managed clusters. The only requirement is that the kubeconfig for each managed cluster — stored as a `Secret` in the management cluster and referenced by `SveltosCluster` — grants the permissions Sveltos needs. The exception is [`RoleRequest`](../../features/multi-tenancy-sharing-cluster.md): it creates a `ServiceAccount`, with the `Role`/`ClusterRole` and bindings it references, in the managed clusters it selects.
 
 The kubeconfig must allow:
 

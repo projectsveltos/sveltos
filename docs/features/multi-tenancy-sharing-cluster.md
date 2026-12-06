@@ -58,7 +58,8 @@ Based on the above YAML definition, we specify the below fields:
 - `serviceAccountName`: The service account the permission will be applied to;
 - `serviceAccountNamespace`: The namespace the service account has been deployed in the **management cluster**
 - `clusterSelector`: This is a Kubernetes label selector. Sveltos uses the label to detect all the clusters where permissions need to be granted;
-- `roleRefs`: References ConfigMaps/Secrets each containing one or more Kubernetes [ClusterRoles/Roles](https://kubernetes.io/docs/reference/access-authn-authz/rbac/) defining the permissions to be granted.
+- `roleRefs`: References ConfigMaps/Secrets each containing one or more Kubernetes [ClusterRoles/Roles](https://kubernetes.io/docs/reference/access-authn-authz/rbac/) defining the permissions to be granted;
+- `managedClusterServiceAccountNamespace` (optional): The namespace, in each matching **managed cluster**, where the ServiceAccount representing the tenant admin is created. If not set, the Sveltos namespace is used: the namespace Sveltos is deployed in, `projectsveltos` by default. See [below](#serviceaccount-namespace-in-the-managed-cluster).
 
 An example of a ConfigMap containing a ClusterRole granting definition with full edit permissions can be found below.
 
@@ -81,6 +82,53 @@ An example of a ConfigMap containing a ClusterRole granting definition with full
           resources: ["*"]
           verbs: ["*"]
     ```
+
+### ServiceAccount namespace in the managed cluster
+
+For each tenant admin and each matching managed cluster, Sveltos creates a ServiceAccount named `<namespace>--<name>` after the tenant admin ServiceAccount in the management cluster. The Roles/ClusterRoles referenced by the `RoleRequest` are bound to it. By default the ServiceAccount is created in the Sveltos namespace (`projectsveltos` unless Sveltos is deployed in another namespace). Set `managedClusterServiceAccountNamespace` to create it in a namespace of your choice, for instance one owned by the tenant.
+
+!!! example ""
+    ```yaml
+    ---
+    apiVersion: lib.projectsveltos.io/v1beta1
+    kind: RoleRequest
+    metadata:
+      name: full-access
+    spec:
+      serviceAccountName: "eng"
+      serviceAccountNamespace: "default"
+      managedClusterServiceAccountNamespace: "eng-tools"
+      clusterSelector:
+        matchLabels:
+          dep: eng
+      roleRefs:
+      - name: full-access
+        namespace: default
+        kind: ConfigMap
+    ```
+
+The ClusterProfiles, Profiles, EventSources, EventTriggers and HealthChecks of the tenant admin do not change: they keep the [labels](#example-clusterprofile-definition) naming the ServiceAccount in the **management cluster**. Sveltos finds the namespace of the ServiceAccount in the managed cluster on its own, in clusters in push mode (with or without agents in the managed cluster) and in clusters in pull mode.
+
+The following rules apply:
+
+1. **A namespace you choose must exist.** Sveltos never creates a namespace set in `managedClusterServiceAccountNamespace`. If it is missing, the `RoleRequest` reports `Failed` for that cluster, with a message naming the namespace, and Sveltos keeps trying. The `RoleRequest` is deployed as soon as the namespace is created. The namespace Sveltos runs in, used when the field is not set, is created by Sveltos when missing;
+1. **One namespace for each tenant admin in a cluster.** All the `RoleRequest` instances granting permissions to the same tenant admin in the same cluster share one ServiceAccount, so they must agree on its namespace. The first one deployed in the cluster decides. Any other asking for a different namespace reports `Failed` for that cluster only, with a message saying which `RoleRequest` already decided, and nothing is deployed for it there. It is deployed once the first one is removed from the cluster;
+1. **Changing the namespace moves the ServiceAccount.** If the `RoleRequest` is the only one granting permissions to the tenant admin in the cluster, Sveltos creates the ServiceAccount in the new namespace, points the RoleBindings/ClusterRoleBindings to it, then removes the one in the old namespace;
+1. **The namespace is never removed.** When the `RoleRequest` is deleted, or a cluster stops matching its `clusterSelector`, Sveltos removes the ServiceAccount, the Roles/ClusterRoles and the bindings it deployed from the cluster. The namespace is left untouched. If the cluster matches again, everything is deployed again.
+
+### Permissions the tenant admin needs
+
+The Roles referenced by a `RoleRequest` define what the tenant admin can do in the managed cluster. When the tenant admin creates a ClusterProfile or Profile to deploy resources in a namespace, Sveltos first checks that the namespace exists. So include `get` on `namespaces` in the permissions granted, for instance:
+
+!!! example ""
+    ```yaml
+    rules:
+    - apiGroups: [""]
+      resources: ["namespaces"]
+      verbs: ["get"]
+    ```
+
+Which other resources the tenant admin needs depends on what its profiles deploy.
 
 ![Multitenancy in action](../assets/multi_tenancy.gif)
 
