@@ -127,15 +127,15 @@ Sveltos will immediately detect the new user entry, `user1: production`. This de
 
 ```bash
 $ sveltosctl show addons --namespace=user1
-+----------------------+--------------------------+--------------+---------------------+---------+-------------------------------+------------------------------------------+
-|       CLUSTER        |      RESOURCE TYPE       |  NAMESPACE   |        NAME         | VERSION |             TIME              |                 PROFILES                 |
-+----------------------+--------------------------+--------------+---------------------+---------+-------------------------------+------------------------------------------+
-| user1/capi-eks-user1 | helm chart               | cert-manager | cert-manager        | v1.16.3 | 2025-03-04 12:28:00 +0100 CET | ClusterProfile/deploy-cert-manager       |
-| user1/capi-eks-user1 | helm chart               | prometheus   | prometheus          | 26.0.0  | 2025-03-04 12:29:20 +0100 CET | ClusterProfile/prometheus-grafana        |
-| user1/capi-eks-user1 | helm chart               | grafana      | grafana             | 8.6.4   | 2025-03-04 12:29:29 +0100 CET | ClusterProfile/prometheus-grafana        |
-| user1/capi-eks-user1 | helm chart               | kyverno      | kyverno-latest      | 3.3.4   | 2025-03-04 12:28:50 +0100 CET | ClusterProfile/deploy-kyverno-production |
-| user1/capi-eks-user1 | kyverno.io:ClusterPolicy |              | disallow-latest-tag | N/A     | 2025-03-04 12:29:19 +0100 CET | ClusterProfile/deploy-kyverno-resources  |
-+----------------------+--------------------------+--------------+---------------------+---------+-------------------------------+------------------------------------------+
+┌──────────────────────┬──────────────────────────────────────────┬──────────────────────────┬──────────────┬─────────────────────┬─────────┬──────────────────────┐
+│       CLUSTER        │                 PROFILES                 │           KIND           │  NAMESPACE   │         NAME        │ VERSION │         TIME         │
+├──────────────────────┼──────────────────────────────────────────┼──────────────────────────┼──────────────┼─────────────────────┼─────────┼──────────────────────┤
+│ user1/capi-eks-user1 │ ClusterProfile/deploy-cert-manager       │ HelmChart                │ cert-manager │ cert-manager        │ v1.16.3 │ 2025-03-04T11:28:00Z │
+│ user1/capi-eks-user1 │ ClusterProfile/prometheus-grafana        │ HelmChart                │ prometheus   │ prometheus          │ 26.0.0  │ 2025-03-04T11:29:20Z │
+│ user1/capi-eks-user1 │ ClusterProfile/prometheus-grafana        │ HelmChart                │ grafana      │ grafana             │ 8.6.4   │ 2025-03-04T11:29:29Z │
+│ user1/capi-eks-user1 │ ClusterProfile/deploy-kyverno-production │ HelmChart                │ kyverno      │ kyverno-latest      │ 3.3.4   │ 2025-03-04T11:28:50Z │
+│ user1/capi-eks-user1 │ ClusterProfile/deploy-kyverno-resources  │ ClusterPolicy.kyverno.io │ -            │ disallow-latest-tag │ -       │ 2025-03-04T11:29:19Z │
+└──────────────────────┴──────────────────────────────────────────┴──────────────────────────┴──────────────┴─────────────────────┴─────────┴──────────────────────┘
 ```
 
 ### Sveltos Dashboard View
@@ -153,15 +153,15 @@ Once Cluster API completes the provisioning of the new EKS cluster, Sveltos will
 
 ```bash
 $ sveltosctl show addons --namespace=user1
-+----------------------+--------------------------+--------------+---------------------+---------+-------------------------------+------------------------------------------+
-|       CLUSTER        |      RESOURCE TYPE       |  NAMESPACE   |        NAME         | VERSION |             TIME              |                 PROFILES                 |
-+----------------------+--------------------------+--------------+---------------------+---------+-------------------------------+------------------------------------------+
-| user1/capi-eks-user1 | helm chart               | cert-manager | cert-manager        | v1.16.3 | 2025-03-04 12:28:00 +0100 CET | ClusterProfile/deploy-cert-manager       |
-| user1/capi-eks-user1 | helm chart               | prometheus   | prometheus          | 26.0.0  | 2025-03-04 12:29:20 +0100 CET | ClusterProfile/prometheus-grafana        |
-| user1/capi-eks-user1 | helm chart               | grafana      | grafana             | 8.6.4   | 2025-03-04 12:29:29 +0100 CET | ClusterProfile/prometheus-grafana        |
-| user1/capi-eks-user1 | helm chart               | kyverno      | kyverno-latest      | 3.3.4   | 2025-03-04 12:28:50 +0100 CET | ClusterProfile/deploy-kyverno-production |
-| user1/capi-eks-user1 | kyverno.io:ClusterPolicy |              | disallow-latest-tag | N/A     | 2025-03-04 12:29:19 +0100 CET | ClusterProfile/deploy-kyverno-resources  |
-+----------------------+--------------------------+--------------+---------------------+---------+-------------------------------+------------------------------------------+
+┌──────────────────────┬──────────────────────────────────────────┬──────────────────────────┬──────────────┬─────────────────────┬─────────┬──────────────────────┐
+│       CLUSTER        │                 PROFILES                 │           KIND           │  NAMESPACE   │         NAME        │ VERSION │         TIME         │
+├──────────────────────┼──────────────────────────────────────────┼──────────────────────────┼──────────────┼─────────────────────┼─────────┼──────────────────────┤
+│ user1/capi-eks-user1 │ ClusterProfile/deploy-cert-manager       │ HelmChart                │ cert-manager │ cert-manager        │ v1.16.3 │ 2025-03-04T11:28:00Z │
+│ user1/capi-eks-user1 │ ClusterProfile/prometheus-grafana        │ HelmChart                │ prometheus   │ prometheus          │ 26.0.0  │ 2025-03-04T11:29:20Z │
+│ user1/capi-eks-user1 │ ClusterProfile/prometheus-grafana        │ HelmChart                │ grafana      │ grafana             │ 8.6.4   │ 2025-03-04T11:29:29Z │
+│ user1/capi-eks-user1 │ ClusterProfile/deploy-kyverno-production │ HelmChart                │ kyverno      │ kyverno-latest      │ 3.3.4   │ 2025-03-04T11:28:50Z │
+│ user1/capi-eks-user1 │ ClusterProfile/deploy-kyverno-resources  │ ClusterPolicy.kyverno.io │ -            │ disallow-latest-tag │ -       │ 2025-03-04T11:29:19Z │
+└──────────────────────┴──────────────────────────────────────────┴──────────────────────────┴──────────────┴─────────────────────┴─────────┴──────────────────────┘
 ```
 
 ### Sveltos Dashboard View

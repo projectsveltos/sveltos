@@ -47,12 +47,12 @@ The above ClusterProfile is responsible for deploying both a ConfigMap instance 
 
 ```bash
 $ sveltosctl show addons
-+-----------------------------+---------------------------------+-----------+---------------------+---------+-------------------------------+------------------------------+
-|           CLUSTER           |          RESOURCE TYPE          | NAMESPACE |        NAME         | VERSION |             TIME              |       CLUSTER PROFILES       |
-+-----------------------------+---------------------------------+-----------+---------------------+---------+-------------------------------+------------------------------+
-| default/clusterapi-workload | :ConfigMap                      | nginx     | nginx-config        | N/A     | 2023-08-09 05:00:45 -0700 PDT | nginx                        |
-| default/clusterapi-workload | apps:Deployment                 | nginx     | nginx-deployment    | N/A     | 2023-08-09 05:00:45 -0700 PDT | nginx                        |
-+-----------------------------+---------------------------------+-----------+---------------------+---------+-------------------------------+------------------------------+
+┌─────────────────────────────┬──────────────────────┬─────────────────┬───────────┬──────────────────┬─────────┬──────────────────────┐
+│           CLUSTER           │       PROFILES       │       KIND      │ NAMESPACE │       NAME       │ VERSION │         TIME         │
+├─────────────────────────────┼──────────────────────┼─────────────────┼───────────┼──────────────────┼─────────┼──────────────────────┤
+│ default/clusterapi-workload │ ClusterProfile/nginx │ ConfigMap       │ nginx     │ nginx-config     │ -       │ 2023-08-09T12:00:45Z │
+│ default/clusterapi-workload │ ClusterProfile/nginx │ Deployment.apps │ nginx     │ nginx-deployment │ -       │ 2023-08-09T12:00:45Z │
+└─────────────────────────────┴──────────────────────┴─────────────────┴───────────┴──────────────────┴─────────┴──────────────────────┘
 ```
 
 Whenever the ConfigMap that is mounted by a Deployment undergoes modifications, Sveltos will automatically initiate a rolling upgrade process for the Deployment.

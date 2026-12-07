@@ -15,43 +15,56 @@ authors:
 
 **sveltosctl** nicely displays the add-ons deployed in every Sveltos managed Kubernetes cluster.
 
+### Output Format
+
+The *show* commands that display resources, Helm charts or profiles format them the same way:
+
+- A resource is identified by the columns `KIND`, `NAMESPACE` and `NAME`. The kind is in the form Kind.group (just Kind for resources in the core group), for instance `Pod`, `Deployment.apps` or `ClusterPolicy.kyverno.io`. A Helm chart (release) has kind `HelmChart`;
+- A profile is displayed as `ClusterProfile/name` or `Profile/name`. When a table has a `PROFILE` column, it comes right after `CLUSTER`;
+- A column that does not apply, or whose value is empty, displays `-`. For instance the namespace of a cluster scoped resource;
+- Times are in RFC3339, in UTC.
+
 ### show addons
 *show addons* can be used to display a list of Kubernetes add-ons deployed in each clusters by Sveltos.
 
 The displayed information are:
 
 - The CAPI/Sveltos Cluster in the form namespace/name;
-- Resource/helm chart information;
+- The (Cluster)Profiles that caused the resource/helm chart to be deployed in the cluster, in the form kind/name;
+- Resource/helm chart information: kind, namespace, name and, for a helm chart, version;
 - Time resource/helm chart was deployed;
-- ClusterProfiles that caused resource/helm chart to be deployed in the cluster.
+- Whether it is deployed in the managed cluster or in the management cluster (deployment type, when displayed).
 
 ```
 $ sveltosctl show addons
-+-------------------------------------+---------------+-----------+----------------+---------+-------------------------------+------------------+
-|               CLUSTER               | RESOURCE TYPE | NAMESPACE |      NAME      | VERSION |             TIME              | CLUSTER PROFILE |
-+-------------------------------------+---------------+-----------+----------------+---------+-------------------------------+------------------+
-| default/sveltos-management-workload | helm chart    | kyverno   | kyverno-latest | v2.5.0  | 2022-09-30 11:48:45 -0700 PDT | clusterprofile1   |
-| default/sveltos-management-workload | :Pod          | default   | nginx          | N/A     | 2022-09-30 13:41:05 -0700 PDT | clusterprofile2   |
-+-------------------------------------+---------------+-----------+----------------+---------+-------------------------------+------------------+
+┌─────────────────────────────────────┬────────────────────────────────┬───────────┬───────────┬────────────────┬─────────┬──────────────────────┬─────────────────┐
+│               CLUSTER               │            PROFILES            │    KIND   │ NAMESPACE │      NAME      │ VERSION │         TIME         │ DEPLOYMENT TYPE │
+├─────────────────────────────────────┼────────────────────────────────┼───────────┼───────────┼────────────────┼─────────┼──────────────────────┼─────────────────┤
+│ default/sveltos-management-workload │ ClusterProfile/clusterprofile1 │ HelmChart │ kyverno   │ kyverno-latest │ v2.5.0  │ 2022-09-30T18:48:45Z │ Managed cluster │
+│ default/sveltos-management-workload │ ClusterProfile/clusterprofile2 │ Pod       │ default   │ nginx          │ -       │ 2022-09-30T20:41:05Z │ Managed cluster │
+└─────────────────────────────────────┴────────────────────────────────┴───────────┴───────────┴────────────────┴─────────┴──────────────────────┴─────────────────┘
 ```
 
 show addons command allows filtering by:
 
 - clusters' namespace
 - clusters' name
-- ClusterProfile
+- ClusterProfile/Profile, in the form kind/name
 - resource type (Helm releases only, or Kubernetes resources only)
 
 ```
 $ sveltosctl show addons --help
 Usage:
-  sveltosctl show features [options] [--namespace=<name>] [--cluster=<name>] [--clusterprofile=<name>] [--helm-charts] [--resources] [--verbose]
+  sveltosctl show addons [options] [--namespace=<name>] [--cluster=<name>] [--profile=<name>] [--helm-charts] [--resources] [--verbose]
 
-     --namespace=<name>      Show features deployed in clusters in this namespace. If not specified all namespaces are considered.
-     --cluster=<name>        Show features deployed in cluster with name. If not specified all cluster names are considered.
-     --clusterprofile=<name> Show features deployed because of this clusterprofile. If not specified all clusterprofile names are considered.
-     --helm-charts           Show only Helm releases. Cannot be combined with --resources.
-     --resources             Show only Kubernetes resources. Cannot be combined with --helm-charts.
+     --namespace=<name>      Show Kubernetes addons deployed in clusters in this namespace.
+                             If not specified all namespaces are considered.
+     --cluster=<name>        Show Kubernetes addons deployed in cluster with name.
+                             If not specified all cluster names are considered.
+     --profile=<kind/name>   Show Kubernetes addons deployed because of this clusterprofile/profile.
+                             If not specified all clusterprofiles/profiles are considered.
+     --helm-charts           Show helm charts only.
+     --resources             Show resources only.
 ```
 
 ### show resources
@@ -62,16 +75,16 @@ Checkout the [observability section](../../../observability/display_resources.md
 
 ```bash
 $ sveltosctl show resources --kind=pod --namespace=nginx
-+-----------------------------+---------------+-----------+-----------------------------------+-------------------+
-|           CLUSTER           |      GVK      | NAMESPACE |               NAME                |      MESSAGE      |
-+-----------------------------+---------------+-----------+-----------------------------------+-------------------+
-| default/clusterapi-workload | /v1, Kind=Pod | nginx     | nginx-deployment-85996f8dbd-7tctq | Deployment: nginx |
-|                             |               | nginx     | nginx-deployment-85996f8dbd-tz4gd | Deployment: nginx |
-| gke/pre-production          |               | nginx     | nginx-deployment-c4f7848dc-6jtwg  | Deployment: nginx |
-|                             |               | nginx     | nginx-deployment-c4f7848dc-trllk  | Deployment: nginx |
-| gke/production              |               | nginx     | nginx-deployment-676cf9b46d-k84pb | Deployment: nginx |
-|                             |               | nginx     | nginx-deployment-676cf9b46d-mmbl4 | Deployment: nginx |
-+-----------------------------+---------------+-----------+-----------------------------------+-------------------+
+┌─────────────────────────────┬──────┬───────────┬───────────────────────────────────┬───────────────────┐
+│           CLUSTER           │ KIND │ NAMESPACE │                NAME               │      MESSAGE      │
+├─────────────────────────────┼──────┼───────────┼───────────────────────────────────┼───────────────────┤
+│ default/clusterapi-workload │ Pod  │ nginx     │ nginx-deployment-85996f8dbd-7tctq │ Deployment: nginx │
+│ default/clusterapi-workload │ Pod  │ nginx     │ nginx-deployment-85996f8dbd-tz4gd │ Deployment: nginx │
+│ gke/pre-production          │ Pod  │ nginx     │ nginx-deployment-c4f7848dc-6jtwg  │ Deployment: nginx │
+│ gke/pre-production          │ Pod  │ nginx     │ nginx-deployment-c4f7848dc-trllk  │ Deployment: nginx │
+│ gke/production              │ Pod  │ nginx     │ nginx-deployment-676cf9b46d-k84pb │ Deployment: nginx │
+│ gke/production              │ Pod  │ nginx     │ nginx-deployment-676cf9b46d-mmbl4 │ Deployment: nginx │
+└─────────────────────────────┴──────┴───────────┴───────────────────────────────────┴───────────────────┘
 ```
 
 ### show usage
@@ -86,12 +99,12 @@ Such information is useful to see what clusters would be affected by a change be
 
 ```
 $ sveltosctl show usage
-+----------------+--------------------+----------------------------+-------------------------------------+
-| RESOURCE KIND  | RESOURCE NAMESPACE |       RESOURCE NAME        |              CLUSTERS               |
-+----------------+--------------------+----------------------------+-------------------------------------+
-| ClusterProfile |                    | kyverno                    | default/sveltos-management-workload |
-| ConfigMap      | default            | kyverno-disallow-gateway   | default/sveltos-management-workload |
-+----------------+--------------------+----------------------------+-------------------------------------+
+┌────────────────┬───────────┬──────────────────────────┬─────────────────────────────────────┐
+│      KIND      │ NAMESPACE │           NAME           │               CLUSTERS              │
+├────────────────┼───────────┼──────────────────────────┼─────────────────────────────────────┤
+│ ClusterProfile │ -         │ kyverno                  │ default/sveltos-management-workload │
+│ ConfigMap      │ default   │ kyverno-disallow-gateway │ default/sveltos-management-workload │
+└────────────────┴───────────┴──────────────────────────┴─────────────────────────────────────┘
 ```
 
 ### show classifier-labels
@@ -168,14 +181,14 @@ The displayed information are:
 
 ```bash
 $ sveltosctl show helm-updates --namespace=default --cluster=clusterapi-workload
-┌─────────────────────────────┬──────────────────────┬────────────────┬─────────────────┬───────────────┬─────────────────────┐
-│           CLUSTER           │      NAMESPACE       │  RELEASE NAME  │ CURRENT VERSION │ NEWER VERSION │ NEWER PATCH VERSION │
-├─────────────────────────────┼──────────────────────┼────────────────┼─────────────────┼───────────────┼─────────────────────┤
-│ default/clusterapi-workload │ nats                 │ nats           │ 1.2.9           │ 2.14.2        │ 1.2.11              │
-│ default/clusterapi-workload │ prometheus           │ prometheus     │ 26.0.0          │ 29.18.0       │ 26.0.1              │
-│ default/clusterapi-workload │ grafana              │ grafana        │ 11.3.6          │ 12.8.0        │ 11.3.8              │
-│ default/clusterapi-workload │ cert-manager         │ cert-manager   │ v1.19.4         │ 1.21.0        │ 1.19.6              │
-└─────────────────────────────┴──────────────────────┴────────────────┴─────────────────┴───────────────┴─────────────────────┘
+┌─────────────────────────────┬──────────────┬──────────────┬─────────────────┬───────────────┬─────────────────────┐
+│           CLUSTER           │  NAMESPACE   │     NAME     │ CURRENT VERSION │ NEWER VERSION │ NEWER PATCH VERSION │
+├─────────────────────────────┼──────────────┼──────────────┼─────────────────┼───────────────┼─────────────────────┤
+│ default/clusterapi-workload │ nats         │ nats         │ 1.2.9           │ 2.14.2        │ 1.2.11              │
+│ default/clusterapi-workload │ prometheus   │ prometheus   │ 26.0.0          │ 29.18.0       │ 26.0.1              │
+│ default/clusterapi-workload │ grafana      │ grafana      │ 11.3.6          │ 12.8.0        │ 11.3.8              │
+│ default/clusterapi-workload │ cert-manager │ cert-manager │ v1.19.4         │ 1.21.0        │ 1.19.6              │
+└─────────────────────────────┴──────────────┴──────────────┴─────────────────┴───────────────┴─────────────────────┘
 ```
 
 A release with no entry in NEWER VERSION or NEWER PATCH VERSION is confirmed up to date as of the last check; a release Sveltos hasn't checked yet simply doesn't appear.
@@ -307,4 +320,58 @@ Usage:
                              (Capi or Sveltos). If not specified all cluster types are considered.
      --profile=<name>        Show only the unhealthy resources reported through the (Cluster)Profile with this name.
                              Resources no profile owns are not displayed. If not specified all profiles are considered.
+```
+
+### show pending-features
+
+When a cluster is [paused](../../../register/features/pausing.md), Sveltos does not deploy to it: a change to a ClusterProfile or Profile, or to a ConfigMap or Secret it references, waits until the cluster is resumed. *show pending-features* displays what is waiting, so you can see what will be deployed once the cluster is resumed.
+
+The displayed information are:
+
+- The CAPI/Sveltos Cluster in the form namespace/name;
+- The (Cluster)Profile that has the change, in the form kind/name;
+- The feature with the change (`Helm`, `Resources` or `Kustomize`);
+- Why the feature has pending changes (`ConfigurationChanged`, `NotDeployed`, `PendingRemoval` or `EvaluationFailed`);
+- The kind, namespace and name of the item that changed. A Helm chart has kind `HelmChart`, and its namespace and name are the ones of the release. The kind is in the form Kind.group (just Kind for resources in the core group);
+- What happened to the item (`Added`, `Removed` or `Changed`), with more details between parentheses when there are any. For a Helm chart these are the version and whether the values or the patches changed.
+
+```bash
+$ sveltosctl show pending-features --namespace=civo --cluster=civo-cluster1
+┌────────────────────┬───────────────────────────────────┬───────────┬──────────────────────┬───────────┬───────────────┬─────────────────┬─────────────────────────────────────────────────────┐
+│      CLUSTER       │              PROFILE              │  FEATURE  │        REASON        │    KIND   │   NAMESPACE   │       NAME      │                        CHANGE                       │
+├────────────────────┼───────────────────────────────────┼───────────┼──────────────────────┼───────────┼───────────────┼─────────────────┼─────────────────────────────────────────────────────┤
+│ civo/civo-cluster1 │ ClusterProfile/civo-nginx-ingress │ Helm      │ ConfigurationChanged │ HelmChart │ ingress-nginx │ ingress         │ Changed (version: 4.11.2 -> 4.11.3; values changed) │
+│ civo/civo-cluster1 │ ClusterProfile/civo-baseline-app  │ Resources │ ConfigurationChanged │ ConfigMap │ demo-app      │ app-config      │ Changed                                             │
+│ civo/civo-cluster1 │ ClusterProfile/civo-baseline-app  │ Resources │ ConfigurationChanged │ Secret    │ demo-app      │ app-credentials │ Added                                               │
+│ civo/civo-cluster1 │ ClusterProfile/civo-cleanup       │ Helm      │ PendingRemoval       │ HelmChart │ kyverno       │ kyverno         │ Removed                                             │
+└────────────────────┴───────────────────────────────────┴───────────┴──────────────────────┴───────────┴───────────────┴─────────────────┴─────────────────────────────────────────────────────┘
+```
+
+There is one row for each item. When a change cannot be attributed to an item, the feature is displayed on a single row: the KIND, NAMESPACE and NAME cells display `-` and the CHANGE cell explains why. For instance when the change is in the settings of the profile, or in content fetched from a remote URL.
+
+Only the clusters with pending features are displayed. When nothing is pending, a note below the table says so. A note also tells when a feature has more changed items than Sveltos reports (50 for each feature), so that an incomplete list is never mistaken for a complete one.
+
+!!! note
+    Pending features are reported only while the cluster is paused. After the cluster is resumed Sveltos deploys the changes and the list is empty. See [Pause Cluster](../../../register/features/pausing.md#see-what-is-pending) for how Sveltos evaluates them.
+
+*show pending-features* allows filtering by:
+
+- clusters' namespace
+- clusters' name
+- clusters' type (`Capi` or `Sveltos`)
+- profile name
+
+```
+$ sveltosctl show pending-features --help
+Usage:
+  sveltosctl show pending-features [options] [--namespace=<name>] [--cluster=<name>] [--cluster-type=<type>] [--profile=<name>] [--verbose]
+
+     --namespace=<name>      Show pending features of clusters in this namespace.
+                             If not specified all namespaces are considered.
+     --cluster=<name>        Show pending features of cluster with name.
+                             If not specified all cluster names are considered.
+     --cluster-type=<type>   Show pending features of clusters with this type
+                             (Capi or Sveltos). If not specified all cluster types are considered.
+     --profile=<name>        Show only the pending features of the (Cluster)Profile with this name.
+                             If not specified all profiles are considered.
 ```

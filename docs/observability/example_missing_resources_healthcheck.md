@@ -122,11 +122,11 @@ The `ClusterHealthCheck` below references the `HealthCheck` above and sends a Sl
 When the `metrics` namespace contains no Deployments, `sveltosctl show health` displays a synthetic degraded entry. The `NAME` column is empty because no individual resource was found — Sveltos creates one entry per `ResourceSelector` to identify which GVK and namespace had no matches.
 
 ```
-+-----------------------------+------------------------------+-----------+------+-------------------------------------------+
-|           CLUSTER           |             GVK              | NAMESPACE | NAME |                  MESSAGE                  |
-+-----------------------------+------------------------------+-----------+------+-------------------------------------------+
-| default/clusterapi-workload | apps/v1, Kind=Deployment     | metrics   |      | No deployments found in namespace metrics |
-+-----------------------------+------------------------------+-----------+------+-------------------------------------------+
+┌─────────────────────────────┬─────────────────┬───────────┬──────┬───────────────────────────────────────────┐
+│           CLUSTER           │       KIND      │ NAMESPACE │ NAME │                  MESSAGE                  │
+├─────────────────────────────┼─────────────────┼───────────┼──────┼───────────────────────────────────────────┤
+│ default/clusterapi-workload │ Deployment.apps │ metrics   │      │ No deployments found in namespace metrics │
+└─────────────────────────────┴─────────────────┴───────────┴──────┴───────────────────────────────────────────┘
 ```
 
 Once deployments are present and healthy, the entry disappears and a recovery notification is sent.

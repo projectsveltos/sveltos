@@ -115,50 +115,50 @@ To obtain a consolidated view of resource information, the __sveltosctl show res
 
 ```bash
 $ sveltosctl show resources --kind=deployment
-+-----------------------------+--------------------------+----------------+-----------------------------------------+----------------------------+
-|           CLUSTER           |           GVK            |   NAMESPACE    |                  NAME                   |          MESSAGE           |
-+-----------------------------+--------------------------+----------------+-----------------------------------------+----------------------------+
-| default/clusterapi-workload | apps/v1, Kind=Deployment | kube-system    | calico-kube-controllers                 | All replicas 1 are healthy |
-|                             |                          | kube-system    | coredns                                 | All replicas 2 are healthy |
-|                             |                          | kyverno        | kyverno-admission-controller            | All replicas 1 are healthy |
-|                             |                          | kyverno        | kyverno-background-controller           | All replicas 1 are healthy |
-|                             |                          | kyverno        | kyverno-cleanup-controller              | All replicas 1 are healthy |
-|                             |                          | kyverno        | kyverno-reports-controller              | All replicas 1 are healthy |
-|                             |                          | projectsveltos | sveltos-agent-manager                   | All replicas 1 are healthy |
-| gke/pre-production          |                          | gke-gmp-system | gmp-operator                            | All replicas 1 are healthy |
-|                             |                          | gke-gmp-system | rule-evaluator                          | All replicas 1 are healthy |
-|                             |                          | kube-system    | antrea-controller-horizontal-autoscaler | All replicas 1 are healthy |
-|                             |                          | kube-system    | egress-nat-controller                   | All replicas 1 are healthy |
-|                             |                          | kube-system    | event-exporter-gke                      | All replicas 1 are healthy |
-|                             |                          | kube-system    | konnectivity-agent                      | All replicas 4 are healthy |
-|                             |                          | kube-system    | konnectivity-agent-autoscaler           | All replicas 1 are healthy |
-|                             |                          | kube-system    | kube-dns                                | All replicas 2 are healthy |
-|                             |                          | kube-system    | kube-dns-autoscaler                     | All replicas 1 are healthy |
-|                             |                          | kube-system    | l7-default-backend                      | All replicas 1 are healthy |
-|                             |                          | kube-system    | metrics-server-v0.5.2                   | All replicas 1 are healthy |
-|                             |                          | kyverno        | kyverno-admission-controller            | All replicas 1 are healthy |
-|                             |                          | kyverno        | kyverno-background-controller           | All replicas 1 are healthy |
-|                             |                          | kyverno        | kyverno-cleanup-controller              | All replicas 1 are healthy |
-|                             |                          | kyverno        | kyverno-reports-controller              | All replicas 1 are healthy |
-|                             |                          | nginx          | nginx-deployment                        | All replicas 2 are healthy |
-|                             |                          | projectsveltos | sveltos-agent-manager                   | All replicas 1 are healthy |
-| gke/production              |                          | gke-gmp-system | gmp-operator                            | All replicas 1 are healthy |
-|                             |                          | gke-gmp-system | rule-evaluator                          | All replicas 1 are healthy |
-|                             |                          | kube-system    | antrea-controller-horizontal-autoscaler | All replicas 1 are healthy |
-|                             |                          | kube-system    | egress-nat-controller                   | All replicas 1 are healthy |
-|                             |                          | kube-system    | event-exporter-gke                      | All replicas 1 are healthy |
-|                             |                          | kube-system    | konnectivity-agent                      | All replicas 3 are healthy |
-|                             |                          | kube-system    | konnectivity-agent-autoscaler           | All replicas 1 are healthy |
-|                             |                          | kube-system    | kube-dns                                | All replicas 2 are healthy |
-|                             |                          | kube-system    | kube-dns-autoscaler                     | All replicas 1 are healthy |
-|                             |                          | kube-system    | l7-default-backend                      | All replicas 1 are healthy |
-|                             |                          | kube-system    | metrics-server-v0.5.2                   | All replicas 1 are healthy |
-|                             |                          | kyverno        | kyverno-admission-controller            | All replicas 1 are healthy |
-|                             |                          | kyverno        | kyverno-background-controller           | All replicas 1 are healthy |
-|                             |                          | kyverno        | kyverno-cleanup-controller              | All replicas 1 are healthy |
-|                             |                          | kyverno        | kyverno-reports-controller              | All replicas 1 are healthy |
-|                             |                          | projectsveltos | sveltos-agent-manager                   | All replicas 1 are healthy |
-+-----------------------------+--------------------------+----------------+-----------------------------------------+----------------------------+
+┌─────────────────────────────┬─────────────────┬────────────────┬─────────────────────────────────────────┬────────────────────────────┐
+│           CLUSTER           │       KIND      │   NAMESPACE    │                   NAME                  │          MESSAGE           │
+├─────────────────────────────┼─────────────────┼────────────────┼─────────────────────────────────────────┼────────────────────────────┤
+│ default/clusterapi-workload │ Deployment.apps │ kube-system    │ calico-kube-controllers                 │ All replicas 1 are healthy │
+│ default/clusterapi-workload │ Deployment.apps │ kube-system    │ coredns                                 │ All replicas 2 are healthy │
+│ default/clusterapi-workload │ Deployment.apps │ kyverno        │ kyverno-admission-controller            │ All replicas 1 are healthy │
+│ default/clusterapi-workload │ Deployment.apps │ kyverno        │ kyverno-background-controller           │ All replicas 1 are healthy │
+│ default/clusterapi-workload │ Deployment.apps │ kyverno        │ kyverno-cleanup-controller              │ All replicas 1 are healthy │
+│ default/clusterapi-workload │ Deployment.apps │ kyverno        │ kyverno-reports-controller              │ All replicas 1 are healthy │
+│ default/clusterapi-workload │ Deployment.apps │ projectsveltos │ sveltos-agent-manager                   │ All replicas 1 are healthy │
+│ gke/pre-production          │ Deployment.apps │ gke-gmp-system │ gmp-operator                            │ All replicas 1 are healthy │
+│ gke/pre-production          │ Deployment.apps │ gke-gmp-system │ rule-evaluator                          │ All replicas 1 are healthy │
+│ gke/pre-production          │ Deployment.apps │ kube-system    │ antrea-controller-horizontal-autoscaler │ All replicas 1 are healthy │
+│ gke/pre-production          │ Deployment.apps │ kube-system    │ egress-nat-controller                   │ All replicas 1 are healthy │
+│ gke/pre-production          │ Deployment.apps │ kube-system    │ event-exporter-gke                      │ All replicas 1 are healthy │
+│ gke/pre-production          │ Deployment.apps │ kube-system    │ konnectivity-agent                      │ All replicas 4 are healthy │
+│ gke/pre-production          │ Deployment.apps │ kube-system    │ konnectivity-agent-autoscaler           │ All replicas 1 are healthy │
+│ gke/pre-production          │ Deployment.apps │ kube-system    │ kube-dns                                │ All replicas 2 are healthy │
+│ gke/pre-production          │ Deployment.apps │ kube-system    │ kube-dns-autoscaler                     │ All replicas 1 are healthy │
+│ gke/pre-production          │ Deployment.apps │ kube-system    │ l7-default-backend                      │ All replicas 1 are healthy │
+│ gke/pre-production          │ Deployment.apps │ kube-system    │ metrics-server-v0.5.2                   │ All replicas 1 are healthy │
+│ gke/pre-production          │ Deployment.apps │ kyverno        │ kyverno-admission-controller            │ All replicas 1 are healthy │
+│ gke/pre-production          │ Deployment.apps │ kyverno        │ kyverno-background-controller           │ All replicas 1 are healthy │
+│ gke/pre-production          │ Deployment.apps │ kyverno        │ kyverno-cleanup-controller              │ All replicas 1 are healthy │
+│ gke/pre-production          │ Deployment.apps │ kyverno        │ kyverno-reports-controller              │ All replicas 1 are healthy │
+│ gke/pre-production          │ Deployment.apps │ nginx          │ nginx-deployment                        │ All replicas 2 are healthy │
+│ gke/pre-production          │ Deployment.apps │ projectsveltos │ sveltos-agent-manager                   │ All replicas 1 are healthy │
+│ gke/production              │ Deployment.apps │ gke-gmp-system │ gmp-operator                            │ All replicas 1 are healthy │
+│ gke/production              │ Deployment.apps │ gke-gmp-system │ rule-evaluator                          │ All replicas 1 are healthy │
+│ gke/production              │ Deployment.apps │ kube-system    │ antrea-controller-horizontal-autoscaler │ All replicas 1 are healthy │
+│ gke/production              │ Deployment.apps │ kube-system    │ egress-nat-controller                   │ All replicas 1 are healthy │
+│ gke/production              │ Deployment.apps │ kube-system    │ event-exporter-gke                      │ All replicas 1 are healthy │
+│ gke/production              │ Deployment.apps │ kube-system    │ konnectivity-agent                      │ All replicas 3 are healthy │
+│ gke/production              │ Deployment.apps │ kube-system    │ konnectivity-agent-autoscaler           │ All replicas 1 are healthy │
+│ gke/production              │ Deployment.apps │ kube-system    │ kube-dns                                │ All replicas 2 are healthy │
+│ gke/production              │ Deployment.apps │ kube-system    │ kube-dns-autoscaler                     │ All replicas 1 are healthy │
+│ gke/production              │ Deployment.apps │ kube-system    │ l7-default-backend                      │ All replicas 1 are healthy │
+│ gke/production              │ Deployment.apps │ kube-system    │ metrics-server-v0.5.2                   │ All replicas 1 are healthy │
+│ gke/production              │ Deployment.apps │ kyverno        │ kyverno-admission-controller            │ All replicas 1 are healthy │
+│ gke/production              │ Deployment.apps │ kyverno        │ kyverno-background-controller           │ All replicas 1 are healthy │
+│ gke/production              │ Deployment.apps │ kyverno        │ kyverno-cleanup-controller              │ All replicas 1 are healthy │
+│ gke/production              │ Deployment.apps │ kyverno        │ kyverno-reports-controller              │ All replicas 1 are healthy │
+│ gke/production              │ Deployment.apps │ projectsveltos │ sveltos-agent-manager                   │ All replicas 1 are healthy │
+└─────────────────────────────┴─────────────────┴────────────────┴─────────────────────────────────────────┴────────────────────────────┘
 ```
 
 Below are all the available options to filter what the `show resources` output displays.
@@ -230,13 +230,13 @@ The below __HealthCheck__ instance will instruct Sveltos to collect and display 
 
 ```bash
 $ sveltosctl show resources
-+-----------------------------+--------------------------+-----------+------------------+---------------------+
-|           CLUSTER           |           GVK            | NAMESPACE |       NAME       |       MESSAGE       |
-+-----------------------------+--------------------------+-----------+------------------+---------------------+
-| default/clusterapi-workload | apps/v1, Kind=Deployment | nginx     | nginx-deployment | Image: nginx:1.14.2 |
-| gke/pre-production          |                          | nginx     | nginx-deployment | Image: nginx:latest |
-| gke/production              |                          | nginx     | nginx-deployment | Image: nginx:1.14.2 |
-+-----------------------------+--------------------------+-----------+------------------+---------------------+
+┌─────────────────────────────┬─────────────────┬───────────┬──────────────────┬─────────────────────┐
+│           CLUSTER           │       KIND      │ NAMESPACE │       NAME       │       MESSAGE       │
+├─────────────────────────────┼─────────────────┼───────────┼──────────────────┼─────────────────────┤
+│ default/clusterapi-workload │ Deployment.apps │ nginx     │ nginx-deployment │ Image: nginx:1.14.2 │
+│ gke/pre-production          │ Deployment.apps │ nginx     │ nginx-deployment │ Image: nginx:latest │
+│ gke/production              │ Deployment.apps │ nginx     │ nginx-deployment │ Image: nginx:1.14.2 │
+└─────────────────────────────┴─────────────────┴───────────┴──────────────────┴─────────────────────┘
 ```
 
 ## Example: Display Pod Names Based on Deployment
@@ -280,16 +280,16 @@ The below __HealthCheck__ instance will instruct Sveltos to collect and display 
 
 ```bash
 $ sveltosctl show resources --kind=pod --namespace=nginx
-+-----------------------------+---------------+-----------+-----------------------------------+-------------------+
-|           CLUSTER           |      GVK      | NAMESPACE |               NAME                |      MESSAGE      |
-+-----------------------------+---------------+-----------+-----------------------------------+-------------------+
-| default/clusterapi-workload | /v1, Kind=Pod | nginx     | nginx-deployment-85996f8dbd-7tctq | Deployment: nginx |
-|                             |               | nginx     | nginx-deployment-85996f8dbd-tz4gd | Deployment: nginx |
-| gke/pre-production          |               | nginx     | nginx-deployment-c4f7848dc-6jtwg  | Deployment: nginx |
-|                             |               | nginx     | nginx-deployment-c4f7848dc-trllk  | Deployment: nginx |
-| gke/production              |               | nginx     | nginx-deployment-676cf9b46d-k84pb | Deployment: nginx |
-|                             |               | nginx     | nginx-deployment-676cf9b46d-mmbl4 | Deployment: nginx |
-+-----------------------------+---------------+-----------+-----------------------------------+-------------------+
+┌─────────────────────────────┬──────┬───────────┬───────────────────────────────────┬───────────────────┐
+│           CLUSTER           │ KIND │ NAMESPACE │                NAME               │      MESSAGE      │
+├─────────────────────────────┼──────┼───────────┼───────────────────────────────────┼───────────────────┤
+│ default/clusterapi-workload │ Pod  │ nginx     │ nginx-deployment-85996f8dbd-7tctq │ Deployment: nginx │
+│ default/clusterapi-workload │ Pod  │ nginx     │ nginx-deployment-85996f8dbd-tz4gd │ Deployment: nginx │
+│ gke/pre-production          │ Pod  │ nginx     │ nginx-deployment-c4f7848dc-6jtwg  │ Deployment: nginx │
+│ gke/pre-production          │ Pod  │ nginx     │ nginx-deployment-c4f7848dc-trllk  │ Deployment: nginx │
+│ gke/production              │ Pod  │ nginx     │ nginx-deployment-676cf9b46d-k84pb │ Deployment: nginx │
+│ gke/production              │ Pod  │ nginx     │ nginx-deployment-676cf9b46d-mmbl4 │ Deployment: nginx │
+└─────────────────────────────┴──────┴───────────┴───────────────────────────────────┴───────────────────┘
 ```
 
 
@@ -372,14 +372,14 @@ We assume we have deployed an nginx deployment using the __latest__ image in the
 
 ```bash
 $ sveltosctl show resources
-+-------------------------------------+--------------------------------+-----------+--------------------------+-----------------------------------------+
-|               CLUSTER               |              GVK               | NAMESPACE |           NAME           |                 MESSAGE                 |
-+-------------------------------------+--------------------------------+-----------+--------------------------+-----------------------------------------+
-| default/sveltos-management-workload | wgpolicyk8s.io/v1alpha2,       | nginx     | cpol-disallow-latest-tag |  nginx/nginx-deployment                 |
-|                                     | Kind=PolicyReport              |           |                          | nginx/nginx-deployment-6b7f675859       |
-|                                     |                                |           |                          | nginx/nginx-deployment-6b7f675859-fp6tm |
-|                                     |                                |           |                          | nginx/nginx-deployment-6b7f675859-kkft8 |
-+-------------------------------------+--------------------------------+-----------+--------------------------+-----------------------------------------+
+┌─────────────────────────────────────┬─────────────────────────────┬───────────┬──────────────────────────┬─────────────────────────────────────────┐
+│               CLUSTER               │             KIND            │ NAMESPACE │           NAME           │                 MESSAGE                 │
+├─────────────────────────────────────┼─────────────────────────────┼───────────┼──────────────────────────┼─────────────────────────────────────────┤
+│ default/sveltos-management-workload │ PolicyReport.wgpolicyk8s.io │ nginx     │ cpol-disallow-latest-tag │ nginx/nginx-deployment                  │
+│                                     │                             │           │                          │ nginx/nginx-deployment-6b7f675859       │
+│                                     │                             │           │                          │ nginx/nginx-deployment-6b7f675859-fp6tm │
+│                                     │                             │           │                          │ nginx/nginx-deployment-6b7f675859-kkft8 │
+└─────────────────────────────────────┴─────────────────────────────┴───────────┴──────────────────────────┴─────────────────────────────────────────┘
 ```
 
 [^1]:

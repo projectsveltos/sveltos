@@ -107,12 +107,12 @@ $ kubectl apply -f "clusterprofile_kyverno.yaml"
 
 $ sveltosctl show addons
 
-+--------------------------+---------------+-----------+----------------+---------+-------------------------------+------------------+
-|         CLUSTER          | RESOURCE TYPE | NAMESPACE |      NAME      | VERSION |             TIME              | CLUSTER PROFILES |
-+--------------------------+---------------+-----------+----------------+---------+-------------------------------+------------------+
-| projectsveltos/cluster12 | helm chart    | kyverno   | kyverno-latest | 3.2.5   | 2023-12-16 00:14:17 -0800 PST | kyverno          |
-| projectsveltos/cluster13 | helm chart    | kyverno   | kyverno-latest | 3.2.5   | 2023-12-16 00:14:17 -0800 PST | kyverno          |
-+--------------------------+---------------+-----------+----------------+---------+-------------------------------+------------------+
+┌──────────────────────────┬────────────────────────┬───────────┬───────────┬────────────────┬─────────┬──────────────────────┐
+│         CLUSTER          │        PROFILES        │    KIND   │ NAMESPACE │      NAME      │ VERSION │         TIME         │
+├──────────────────────────┼────────────────────────┼───────────┼───────────┼────────────────┼─────────┼──────────────────────┤
+│ projectsveltos/cluster12 │ ClusterProfile/kyverno │ HelmChart │ kyverno   │ kyverno-latest │ 3.2.5   │ 2023-12-16T08:14:17Z │
+│ projectsveltos/cluster13 │ ClusterProfile/kyverno │ HelmChart │ kyverno   │ kyverno-latest │ 3.2.5   │ 2023-12-16T08:14:17Z │
+└──────────────────────────┴────────────────────────┴───────────┴───────────┴────────────────┴─────────┴──────────────────────┘
 ```
 
 ![Sveltos in action](../assets/addons.png)

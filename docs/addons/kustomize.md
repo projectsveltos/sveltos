@@ -62,13 +62,13 @@ The example demonstrates how Sveltos utilizes a Flux GitRepository[^1]. The git 
 
 ```bash
 $ sveltosctl show addons
-+-------------------------------------+-----------------+-----------+----------------+---------+-------------------------------+---------------------------------+
-|               CLUSTER               |  RESOURCE TYPE  | NAMESPACE |      NAME      | VERSION |             TIME              |           PROFILES              |
-+-------------------------------------+-----------------+-----------+----------------+---------+-------------------------------+---------------------------------+
-| default/sveltos-management-workload | apps:Deployment | eng       | the-deployment | N/A     | 2023-05-16 00:48:11 -0700 PDT | ClusterProfile/hello-world      |
-| default/sveltos-management-workload | :Service        | eng       | the-service    | N/A     | 2023-05-16 00:48:11 -0700 PDT | ClusterProfile/hello-world      |
-| default/sveltos-management-workload | :ConfigMap      | eng       | the-map        | N/A     | 2023-05-16 00:48:11 -0700 PDT | ClusterProfile/hello-world      |
-+-------------------------------------+-----------------+-----------+----------------+---------+-------------------------------+---------------------------------+
+┌─────────────────────────────────────┬────────────────────────────┬─────────────────┬───────────┬────────────────┬─────────┬──────────────────────┐
+│               CLUSTER               │          PROFILES          │       KIND      │ NAMESPACE │      NAME      │ VERSION │         TIME         │
+├─────────────────────────────────────┼────────────────────────────┼─────────────────┼───────────┼────────────────┼─────────┼──────────────────────┤
+│ default/sveltos-management-workload │ ClusterProfile/hello-world │ Deployment.apps │ eng       │ the-deployment │ -       │ 2023-05-16T07:48:11Z │
+│ default/sveltos-management-workload │ ClusterProfile/hello-world │ Service         │ eng       │ the-service    │ -       │ 2023-05-16T07:48:11Z │
+│ default/sveltos-management-workload │ ClusterProfile/hello-world │ ConfigMap       │ eng       │ the-map        │ -       │ 2023-05-16T07:48:11Z │
+└─────────────────────────────────────┴────────────────────────────┴─────────────────┴───────────┴────────────────┴─────────┴──────────────────────┘
 ```
 
 ## Substitution and Templating
@@ -315,13 +315,13 @@ Fully working example:
 
 ```bash
 $ sveltosctl show addons
-+-----------------------------+-----------------+-----------+----------------+---------+--------------------------------+----------------------------+
-|           CLUSTER           |  RESOURCE TYPE  | NAMESPACE |      NAME      | VERSION |              TIME              |          PROFILES          |
-+-----------------------------+-----------------+-----------+----------------+---------+--------------------------------+--------------------------------------+
-| default/clusterapi-workload | apps:Deployment | eng       | the-deployment | N/A     | 2024-05-01 11:43:54 +0200 CEST | ClusterProfile/hello-world-with-template |
-| default/clusterapi-workload | :Service        | eng       | the-service    | N/A     | 2024-05-01 11:43:54 +0200 CEST | ClusterProfile/hello-world-with-template |
-| default/clusterapi-workload | :ConfigMap      | eng       | the-map        | N/A     | 2024-05-01 11:43:54 +0200 CEST | ClusterProfile/hello-world-with-template |
-+-----------------------------+-----------------+-----------+----------------+---------+--------------------------------+--------------------------------------+
+┌─────────────────────────────┬──────────────────────────────────────────┬─────────────────┬───────────┬────────────────┬─────────┬──────────────────────┐
+│           CLUSTER           │                 PROFILES                 │       KIND      │ NAMESPACE │      NAME      │ VERSION │         TIME         │
+├─────────────────────────────┼──────────────────────────────────────────┼─────────────────┼───────────┼────────────────┼─────────┼──────────────────────┤
+│ default/clusterapi-workload │ ClusterProfile/hello-world-with-template │ Deployment.apps │ eng       │ the-deployment │ -       │ 2024-05-01T09:43:54Z │
+│ default/clusterapi-workload │ ClusterProfile/hello-world-with-template │ Service         │ eng       │ the-service    │ -       │ 2024-05-01T09:43:54Z │
+│ default/clusterapi-workload │ ClusterProfile/hello-world-with-template │ ConfigMap       │ eng       │ the-map        │ -       │ 2024-05-01T09:43:54Z │
+└─────────────────────────────┴──────────────────────────────────────────┴─────────────────┴───────────┴────────────────┴─────────┴──────────────────────┘
 ```
 
 ### Example: Express Path as Template
@@ -424,13 +424,13 @@ The below ClusterProfile will use the Kustomize SDK to get all the resources nee
 
 ```bash
 $ sveltosctl show addons
-+-------------------------------------+-----------------+-----------+----------------+---------+-------------------------------+---------------------------------+
-|               CLUSTER               |  RESOURCE TYPE  | NAMESPACE |      NAME      | VERSION |             TIME              |           PROFILES              |
-+-------------------------------------+-----------------+-----------+----------------+---------+-------------------------------+---------------------------------+
-| default/sveltos-management-workload | apps:Deployment | production | production-the-deployment | N/A     | 2023-05-16 00:59:13 -0700 PDT | kustomize-with-configmap |
-| default/sveltos-management-workload | :Service        | production | production-the-service    | N/A     | 2023-05-16 00:59:13 -0700 PDT | kustomize-with-configmap |
-| default/sveltos-management-workload | :ConfigMap      | production | production-the-map        | N/A     | 2023-05-16 00:59:13 -0700 PDT | kustomize-with-configmap |
-+-------------------------------------+-----------------+------------+---------------------------+---------+-------------------------------+--------------------------+
+┌─────────────────────────────────────┬─────────────────────────────────────────┬─────────────────┬────────────┬───────────────────────────┬─────────┬──────────────────────┐
+│               CLUSTER               │                 PROFILES                │       KIND      │ NAMESPACE  │            NAME           │ VERSION │         TIME         │
+├─────────────────────────────────────┼─────────────────────────────────────────┼─────────────────┼────────────┼───────────────────────────┼─────────┼──────────────────────┤
+│ default/sveltos-management-workload │ ClusterProfile/kustomize-with-configmap │ Deployment.apps │ production │ production-the-deployment │ -       │ 2023-05-16T07:59:13Z │
+│ default/sveltos-management-workload │ ClusterProfile/kustomize-with-configmap │ Service         │ production │ production-the-service    │ -       │ 2023-05-16T07:59:13Z │
+│ default/sveltos-management-workload │ ClusterProfile/kustomize-with-configmap │ ConfigMap       │ production │ production-the-map        │ -       │ 2023-05-16T07:59:13Z │
+└─────────────────────────────────────┴─────────────────────────────────────────┴─────────────────┴────────────┴───────────────────────────┴─────────┴──────────────────────┘
 ```
 
 ## Remote URL Sources

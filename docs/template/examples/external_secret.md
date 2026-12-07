@@ -161,10 +161,10 @@ Using sveltos CLI, it is possible to verify Sveltos has propagated the informati
 
 ```
 $ sveltosctl show addons
-+-----------------------------+---------------+-----------+------+---------+-------------------------------+------------------+
-|           CLUSTER           | RESOURCE TYPE | NAMESPACE | NAME | VERSION |             TIME              | CLUSTER PROFILES |
-+-----------------------------+---------------+-----------+------+---------+-------------------------------+------------------+
-| default/clusterapi-workload | :Secret       | default   | eso  | N/A     | 2023-07-24 05:18:19 -0700 PDT | deploy-resources |
-| gke/production              | :Secret       | default   | eso  | N/A     | 2023-07-24 05:18:29 -0700 PDT | deploy-resources |
-+-----------------------------+---------------+-----------+------+---------+-------------------------------+------------------+
+┌─────────────────────────────┬─────────────────────────────────┬────────┬───────────┬──────┬─────────┬──────────────────────┐
+│           CLUSTER           │             PROFILES            │  KIND  │ NAMESPACE │ NAME │ VERSION │         TIME         │
+├─────────────────────────────┼─────────────────────────────────┼────────┼───────────┼──────┼─────────┼──────────────────────┤
+│ default/clusterapi-workload │ ClusterProfile/deploy-resources │ Secret │ default   │ eso  │ -       │ 2023-07-24T12:18:19Z │
+│ gke/production              │ ClusterProfile/deploy-resources │ Secret │ default   │ eso  │ -       │ 2023-07-24T12:18:29Z │
+└─────────────────────────────┴─────────────────────────────────┴────────┴───────────┴──────┴─────────┴──────────────────────┘
 ```
