@@ -1715,6 +1715,23 @@
       
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Pause Cluster
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="././" class="md-nav__link md-nav__link--active">
         
   
@@ -1730,6 +1747,35 @@
   
 
       </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#see-what-is-pending" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        See What Is Pending
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -4739,6 +4785,11 @@
                     
                     
                     
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
                   
                   <div class="md-sidebar__inner">
                     
@@ -4748,6 +4799,25 @@
   
   
   
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#see-what-is-pending" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        See What Is Pending
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
   
 </nav>
                   </div>
@@ -4784,6 +4854,55 @@
 </li>
 </ul>
 <p>To resume operations, set the <strong>SveltosCluster.Spec.Paused</strong> back to <code>false</code> or delete the field. Sveltos will resume its reconciliation loop and apply any pending changes.</p>
+<h2 id="see-what-is-pending">See What Is Pending</h2>
+<p>While a cluster is paused, nothing is deployed to it, and nothing is written to it. Sveltos still evaluates, for each ClusterSummary of the cluster, which features have changes waiting to be deployed, and reports them in <strong>Status.PendingFeatures</strong>. A ClusterSummary is the object Sveltos creates for each ClusterProfile or Profile matching a cluster.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>$<span class="w"> </span>kubectl<span class="w"> </span>get<span class="w"> </span>clustersummary<span class="w"> </span>-n<span class="w"> </span>civo
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>NAME<span class="w">                                         </span>AGE<span class="w">   </span>PENDING
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>civo-nginx-ingress-capi-civo-cluster1<span class="w">        </span>12d<span class="w">   </span>Helm
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>civo-baseline-app-capi-civo-cluster1<span class="w">         </span>12d<span class="w">   </span>Resources
+</span></code></pre></div>
+<p>The <strong>PENDING</strong> column lists the features with changes waiting to be deployed. Each entry of <strong>Status.PendingFeatures</strong> has:</p>
+<ul>
+<li><code>featureID</code>: the feature, <code>Helm</code>, <code>Resources</code> or <code>Kustomize</code>;</li>
+<li><code>reason</code>: why the feature has pending changes. <code>ConfigurationChanged</code>: the feature is deployed, but its configuration is now different. <code>NotDeployed</code>: the feature is configured, but it was never successfully deployed. <code>PendingRemoval</code>: the feature is deployed, but the profile does not configure it anymore, so it will be removed. <code>EvaluationFailed</code>: Sveltos could not establish whether the feature has pending changes, and <code>message</code> contains the error;</li>
+<li><code>items</code>: what changed, when Sveltos can establish it. Each item has a <code>kind</code>, a <code>namespace</code>, a <code>name</code> and a <code>change</code> (<code>Added</code>, <code>Removed</code> or <code>Changed</code>), with a <code>detail</code> when there is one;</li>
+<li><code>itemsTruncated</code>: set to <code>true</code> when more than 50 items changed. Only the first 50 are reported;</li>
+<li><code>message</code>: set when <code>items</code> does not tell the whole story.</li>
+</ul>
+<div class="admonition example">
+<p class="admonition-title">ClusterSummary status with pending features</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nt">status</span><span class="p">:</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">pendingFeatures</span><span class="p">:</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">featureID</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Helm</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="nt">reason</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ConfigurationChanged</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span><span class="nt">items</span><span class="p">:</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">HelmChart</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">      </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ingress-nginx</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">      </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ingress</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">      </span><span class="nt">change</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Changed</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">      </span><span class="nt">detail</span><span class="p">:</span><span class="w"> </span><span class="s">'version:</span><span class="nv"> </span><span class="s">4.11.2</span><span class="nv"> </span><span class="s">-&gt;</span><span class="nv"> </span><span class="s">4.11.3;</span><span class="nv"> </span><span class="s">values</span><span class="nv"> </span><span class="s">changed'</span>
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">featureID</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Resources</span>
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">    </span><span class="nt">reason</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ConfigurationChanged</span>
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">    </span><span class="nt">items</span><span class="p">:</span>
+</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ConfigMap</span>
+</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">      </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">demo-app</span>
+</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">      </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">app-config</span>
+</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">      </span><span class="nt">change</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Changed</span>
+</span></code></pre></div>
+</div>
+<p>What Sveltos reports as items:</p>
+<ul>
+<li><strong>Helm</strong>: the charts added, removed or changed. For a changed chart the detail tells whether the version, the values or the patches changed;</li>
+<li><strong>Resources and Kustomize</strong>: the referenced ConfigMaps, Secrets and sources, and the <code>templateResourceRefs</code>, added, removed or changed. A referenced resource is reported as a whole: which part of it changed is not reported.</li>
+</ul>
+<p>When the change is not in a referenced resource, <code>items</code> is empty and <code>message</code> says so. This happens when the change is in the settings of the profile (for instance <code>syncMode</code>, <code>tier</code> or <code>patches</code>), or in content fetched from a remote URL. The same happens for a feature deployed by an older version of Sveltos: what changed is not known until the feature is deployed again.</p>
+<p><code>sveltosctl show pending-features</code> displays the same information as a table, for any cluster and profile (see <a href="../../../getting_started/sveltosctl/features/visibility/#show-pending-features">show pending-features</a>).</p>
+<p>A few things to know:</p>
+<ul>
+<li>Pending features are evaluated each time the ClusterSummary is reconciled, so they reflect the state at that moment.</li>
+<li>They are only reported while reconciliation is suspended. When the cluster is resumed Sveltos deploys the changes and clears the list.</li>
+<li>When a ClusterProfile or Profile sets <code>maxUpdate</code>, Sveltos updates the clusters that are not paused first. The ClusterSummaries of paused clusters are updated last, once the ClusterSummaries of the other clusters are provisioned, and they do not use one of the <code>maxUpdate</code> slots.</li>
+</ul>
 
 
   <nav class="md-tags" >

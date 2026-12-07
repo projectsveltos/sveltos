@@ -1334,6 +1334,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#output-format" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Output Format
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#show-addons" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1415,6 +1426,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         show unhealthy-resources
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#show-pending-features" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        show pending-features
       </span>
     </span>
   </a>
@@ -4915,6 +4937,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#output-format" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Output Format
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#show-addons" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5002,6 +5035,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#show-pending-features" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        show pending-features
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -5031,54 +5075,66 @@
 
 <h2 id="sveltoctl-visibility">Sveltoctl Visibility</h2>
 <p><strong>sveltosctl</strong> nicely displays the add-ons deployed in every Sveltos managed Kubernetes cluster.</p>
+<h3 id="output-format">Output Format</h3>
+<p>The <em>show</em> commands that display resources, Helm charts or profiles format them the same way:</p>
+<ul>
+<li>A resource is identified by the columns <code>KIND</code>, <code>NAMESPACE</code> and <code>NAME</code>. The kind is in the form Kind.group (just Kind for resources in the core group), for instance <code>Pod</code>, <code>Deployment.apps</code> or <code>ClusterPolicy.kyverno.io</code>. A Helm chart (release) has kind <code>HelmChart</code>;</li>
+<li>A profile is displayed as <code>ClusterProfile/name</code> or <code>Profile/name</code>. When a table has a <code>PROFILE</code> column, it comes right after <code>CLUSTER</code>;</li>
+<li>A column that does not apply, or whose value is empty, displays <code>-</code>. For instance the namespace of a cluster scoped resource;</li>
+<li>Times are in RFC3339, in UTC.</li>
+</ul>
 <h3 id="show-addons">show addons</h3>
 <p><em>show addons</em> can be used to display a list of Kubernetes add-ons deployed in each clusters by Sveltos.</p>
 <p>The displayed information are:</p>
 <ul>
 <li>The CAPI/Sveltos Cluster in the form namespace/name;</li>
-<li>Resource/helm chart information;</li>
+<li>The (Cluster)Profiles that caused the resource/helm chart to be deployed in the cluster, in the form kind/name;</li>
+<li>Resource/helm chart information: kind, namespace, name and, for a helm chart, version;</li>
 <li>Time resource/helm chart was deployed;</li>
-<li>ClusterProfiles that caused resource/helm chart to be deployed in the cluster.</li>
+<li>Whether it is deployed in the managed cluster or in the management cluster (deployment type, when displayed).</li>
 </ul>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>$ sveltosctl show addons
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>+-------------------------------------+---------------+-----------+----------------+---------+-------------------------------+------------------+
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>|               CLUSTER               | RESOURCE TYPE | NAMESPACE |      NAME      | VERSION |             TIME              | CLUSTER PROFILE |
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>+-------------------------------------+---------------+-----------+----------------+---------+-------------------------------+------------------+
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>| default/sveltos-management-workload | helm chart    | kyverno   | kyverno-latest | v2.5.0  | 2022-09-30 11:48:45 -0700 PDT | clusterprofile1   |
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>| default/sveltos-management-workload | :Pod          | default   | nginx          | N/A     | 2022-09-30 13:41:05 -0700 PDT | clusterprofile2   |
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>+-------------------------------------+---------------+-----------+----------------+---------+-------------------------------+------------------+
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>┌─────────────────────────────────────┬────────────────────────────────┬───────────┬───────────┬────────────────┬─────────┬──────────────────────┬─────────────────┐
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>│               CLUSTER               │            PROFILES            │    KIND   │ NAMESPACE │      NAME      │ VERSION │         TIME         │ DEPLOYMENT TYPE │
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>├─────────────────────────────────────┼────────────────────────────────┼───────────┼───────────┼────────────────┼─────────┼──────────────────────┼─────────────────┤
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>│ default/sveltos-management-workload │ ClusterProfile/clusterprofile1 │ HelmChart │ kyverno   │ kyverno-latest │ v2.5.0  │ 2022-09-30T18:48:45Z │ Managed cluster │
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>│ default/sveltos-management-workload │ ClusterProfile/clusterprofile2 │ Pod       │ default   │ nginx          │ -       │ 2022-09-30T20:41:05Z │ Managed cluster │
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>└─────────────────────────────────────┴────────────────────────────────┴───────────┴───────────┴────────────────┴─────────┴──────────────────────┴─────────────────┘
 </span></code></pre></div>
 <p>show addons command allows filtering by:</p>
 <ul>
 <li>clusters' namespace</li>
 <li>clusters' name</li>
-<li>ClusterProfile</li>
+<li>ClusterProfile/Profile, in the form kind/name</li>
 <li>resource type (Helm releases only, or Kubernetes resources only)</li>
 </ul>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>$ sveltosctl show addons --help
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Usage:
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  sveltosctl show features [options] [--namespace=&lt;name&gt;] [--cluster=&lt;name&gt;] [--clusterprofile=&lt;name&gt;] [--helm-charts] [--resources] [--verbose]
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  sveltosctl show addons [options] [--namespace=&lt;name&gt;] [--cluster=&lt;name&gt;] [--profile=&lt;name&gt;] [--helm-charts] [--resources] [--verbose]
 </span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>     --namespace=&lt;name&gt;      Show features deployed in clusters in this namespace. If not specified all namespaces are considered.
-</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>     --cluster=&lt;name&gt;        Show features deployed in cluster with name. If not specified all cluster names are considered.
-</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>     --clusterprofile=&lt;name&gt; Show features deployed because of this clusterprofile. If not specified all clusterprofile names are considered.
-</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>     --helm-charts           Show only Helm releases. Cannot be combined with --resources.
-</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>     --resources             Show only Kubernetes resources. Cannot be combined with --helm-charts.
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>     --namespace=&lt;name&gt;      Show Kubernetes addons deployed in clusters in this namespace.
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>                             If not specified all namespaces are considered.
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>     --cluster=&lt;name&gt;        Show Kubernetes addons deployed in cluster with name.
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>                             If not specified all cluster names are considered.
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>     --profile=&lt;kind/name&gt;   Show Kubernetes addons deployed because of this clusterprofile/profile.
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>                             If not specified all clusterprofiles/profiles are considered.
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>     --helm-charts           Show helm charts only.
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>     --resources             Show resources only.
 </span></code></pre></div>
 <h3 id="show-resources">show resources</h3>
 <p>Using Projectsveltos can facilitate the display of information about resources in managed clusters.</p>
 <p>Checkout the <a href="../../../../observability/display_resources/">observability section</a> for more details.</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>$<span class="w"> </span>sveltosctl<span class="w"> </span>show<span class="w"> </span>resources<span class="w"> </span>--kind<span class="o">=</span>pod<span class="w"> </span>--namespace<span class="o">=</span>nginx
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>+-----------------------------+---------------+-----------+-----------------------------------+-------------------+
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="p">|</span><span class="w">           </span>CLUSTER<span class="w">           </span><span class="p">|</span><span class="w">      </span>GVK<span class="w">      </span><span class="p">|</span><span class="w"> </span>NAMESPACE<span class="w"> </span><span class="p">|</span><span class="w">               </span>NAME<span class="w">                </span><span class="p">|</span><span class="w">      </span>MESSAGE<span class="w">      </span><span class="p">|</span>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>+-----------------------------+---------------+-----------+-----------------------------------+-------------------+
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="p">|</span><span class="w"> </span>default/clusterapi-workload<span class="w"> </span><span class="p">|</span><span class="w"> </span>/v1,<span class="w"> </span><span class="nv">Kind</span><span class="o">=</span>Pod<span class="w"> </span><span class="p">|</span><span class="w"> </span>nginx<span class="w">     </span><span class="p">|</span><span class="w"> </span>nginx-deployment-85996f8dbd-7tctq<span class="w"> </span><span class="p">|</span><span class="w"> </span>Deployment:<span class="w"> </span>nginx<span class="w"> </span><span class="p">|</span>
-</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="p">|</span><span class="w">                             </span><span class="p">|</span><span class="w">               </span><span class="p">|</span><span class="w"> </span>nginx<span class="w">     </span><span class="p">|</span><span class="w"> </span>nginx-deployment-85996f8dbd-tz4gd<span class="w"> </span><span class="p">|</span><span class="w"> </span>Deployment:<span class="w"> </span>nginx<span class="w"> </span><span class="p">|</span>
-</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="p">|</span><span class="w"> </span>gke/pre-production<span class="w">          </span><span class="p">|</span><span class="w">               </span><span class="p">|</span><span class="w"> </span>nginx<span class="w">     </span><span class="p">|</span><span class="w"> </span>nginx-deployment-c4f7848dc-6jtwg<span class="w">  </span><span class="p">|</span><span class="w"> </span>Deployment:<span class="w"> </span>nginx<span class="w"> </span><span class="p">|</span>
-</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="p">|</span><span class="w">                             </span><span class="p">|</span><span class="w">               </span><span class="p">|</span><span class="w"> </span>nginx<span class="w">     </span><span class="p">|</span><span class="w"> </span>nginx-deployment-c4f7848dc-trllk<span class="w">  </span><span class="p">|</span><span class="w"> </span>Deployment:<span class="w"> </span>nginx<span class="w"> </span><span class="p">|</span>
-</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="p">|</span><span class="w"> </span>gke/production<span class="w">              </span><span class="p">|</span><span class="w">               </span><span class="p">|</span><span class="w"> </span>nginx<span class="w">     </span><span class="p">|</span><span class="w"> </span>nginx-deployment-676cf9b46d-k84pb<span class="w"> </span><span class="p">|</span><span class="w"> </span>Deployment:<span class="w"> </span>nginx<span class="w"> </span><span class="p">|</span>
-</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="p">|</span><span class="w">                             </span><span class="p">|</span><span class="w">               </span><span class="p">|</span><span class="w"> </span>nginx<span class="w">     </span><span class="p">|</span><span class="w"> </span>nginx-deployment-676cf9b46d-mmbl4<span class="w"> </span><span class="p">|</span><span class="w"> </span>Deployment:<span class="w"> </span>nginx<span class="w"> </span><span class="p">|</span>
-</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>+-----------------------------+---------------+-----------+-----------------------------------+-------------------+
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>┌─────────────────────────────┬──────┬───────────┬───────────────────────────────────┬───────────────────┐
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>│<span class="w">           </span>CLUSTER<span class="w">           </span>│<span class="w"> </span>KIND<span class="w"> </span>│<span class="w"> </span>NAMESPACE<span class="w"> </span>│<span class="w">                </span>NAME<span class="w">               </span>│<span class="w">      </span>MESSAGE<span class="w">      </span>│
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>├─────────────────────────────┼──────┼───────────┼───────────────────────────────────┼───────────────────┤
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>│<span class="w"> </span>default/clusterapi-workload<span class="w"> </span>│<span class="w"> </span>Pod<span class="w">  </span>│<span class="w"> </span>nginx<span class="w">     </span>│<span class="w"> </span>nginx-deployment-85996f8dbd-7tctq<span class="w"> </span>│<span class="w"> </span>Deployment:<span class="w"> </span>nginx<span class="w"> </span>│
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>│<span class="w"> </span>default/clusterapi-workload<span class="w"> </span>│<span class="w"> </span>Pod<span class="w">  </span>│<span class="w"> </span>nginx<span class="w">     </span>│<span class="w"> </span>nginx-deployment-85996f8dbd-tz4gd<span class="w"> </span>│<span class="w"> </span>Deployment:<span class="w"> </span>nginx<span class="w"> </span>│
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>│<span class="w"> </span>gke/pre-production<span class="w">          </span>│<span class="w"> </span>Pod<span class="w">  </span>│<span class="w"> </span>nginx<span class="w">     </span>│<span class="w"> </span>nginx-deployment-c4f7848dc-6jtwg<span class="w">  </span>│<span class="w"> </span>Deployment:<span class="w"> </span>nginx<span class="w"> </span>│
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>│<span class="w"> </span>gke/pre-production<span class="w">          </span>│<span class="w"> </span>Pod<span class="w">  </span>│<span class="w"> </span>nginx<span class="w">     </span>│<span class="w"> </span>nginx-deployment-c4f7848dc-trllk<span class="w">  </span>│<span class="w"> </span>Deployment:<span class="w"> </span>nginx<span class="w"> </span>│
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>│<span class="w"> </span>gke/production<span class="w">              </span>│<span class="w"> </span>Pod<span class="w">  </span>│<span class="w"> </span>nginx<span class="w">     </span>│<span class="w"> </span>nginx-deployment-676cf9b46d-k84pb<span class="w"> </span>│<span class="w"> </span>Deployment:<span class="w"> </span>nginx<span class="w"> </span>│
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>│<span class="w"> </span>gke/production<span class="w">              </span>│<span class="w"> </span>Pod<span class="w">  </span>│<span class="w"> </span>nginx<span class="w">     </span>│<span class="w"> </span>nginx-deployment-676cf9b46d-mmbl4<span class="w"> </span>│<span class="w"> </span>Deployment:<span class="w"> </span>nginx<span class="w"> </span>│
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>└─────────────────────────────┴──────┴───────────┴───────────────────────────────────┴───────────────────┘
 </span></code></pre></div>
 <h3 id="show-usage">show usage</h3>
 <p><em>show usage</em> displays below information:</p>
@@ -5088,12 +5144,12 @@
 </ul>
 <p>Such information is useful to see what clusters would be affected by a change before making such a change.</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>$ sveltosctl show usage
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>+----------------+--------------------+----------------------------+-------------------------------------+
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>| RESOURCE KIND  | RESOURCE NAMESPACE |       RESOURCE NAME        |              CLUSTERS               |
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>+----------------+--------------------+----------------------------+-------------------------------------+
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>| ClusterProfile |                    | kyverno                    | default/sveltos-management-workload |
-</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>| ConfigMap      | default            | kyverno-disallow-gateway   | default/sveltos-management-workload |
-</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>+----------------+--------------------+----------------------------+-------------------------------------+
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>┌────────────────┬───────────┬──────────────────────────┬─────────────────────────────────────┐
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>│      KIND      │ NAMESPACE │           NAME           │               CLUSTERS              │
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>├────────────────┼───────────┼──────────────────────────┼─────────────────────────────────────┤
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>│ ClusterProfile │ -         │ kyverno                  │ default/sveltos-management-workload │
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>│ ConfigMap      │ default   │ kyverno-disallow-gateway │ default/sveltos-management-workload │
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>└────────────────┴───────────┴──────────────────────────┴─────────────────────────────────────┘
 </span></code></pre></div>
 <h3 id="show-classifier-labels">show classifier-labels</h3>
 <p><em>show classifier-labels</em> displays labels that <code>Classifier</code> and <code>ManagementClusterClassifier</code> instances are actively managing on each cluster, along with the name of the instance that owns each label.</p>
@@ -5154,14 +5210,14 @@
 <li>Newer same-minor patch version, if one is published upstream.</li>
 </ul>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>$<span class="w"> </span>sveltosctl<span class="w"> </span>show<span class="w"> </span>helm-updates<span class="w"> </span>--namespace<span class="o">=</span>default<span class="w"> </span>--cluster<span class="o">=</span>clusterapi-workload
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>┌─────────────────────────────┬──────────────────────┬────────────────┬─────────────────┬───────────────┬─────────────────────┐
-</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>│<span class="w">           </span>CLUSTER<span class="w">           </span>│<span class="w">      </span>NAMESPACE<span class="w">       </span>│<span class="w">  </span>RELEASE<span class="w"> </span>NAME<span class="w">  </span>│<span class="w"> </span>CURRENT<span class="w"> </span>VERSION<span class="w"> </span>│<span class="w"> </span>NEWER<span class="w"> </span>VERSION<span class="w"> </span>│<span class="w"> </span>NEWER<span class="w"> </span>PATCH<span class="w"> </span>VERSION<span class="w"> </span>│
-</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>├─────────────────────────────┼──────────────────────┼────────────────┼─────────────────┼───────────────┼─────────────────────┤
-</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>│<span class="w"> </span>default/clusterapi-workload<span class="w"> </span>│<span class="w"> </span>nats<span class="w">                 </span>│<span class="w"> </span>nats<span class="w">           </span>│<span class="w"> </span><span class="m">1</span>.2.9<span class="w">           </span>│<span class="w"> </span><span class="m">2</span>.14.2<span class="w">        </span>│<span class="w"> </span><span class="m">1</span>.2.11<span class="w">              </span>│
-</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>│<span class="w"> </span>default/clusterapi-workload<span class="w"> </span>│<span class="w"> </span>prometheus<span class="w">           </span>│<span class="w"> </span>prometheus<span class="w">     </span>│<span class="w"> </span><span class="m">26</span>.0.0<span class="w">          </span>│<span class="w"> </span><span class="m">29</span>.18.0<span class="w">       </span>│<span class="w"> </span><span class="m">26</span>.0.1<span class="w">              </span>│
-</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>│<span class="w"> </span>default/clusterapi-workload<span class="w"> </span>│<span class="w"> </span>grafana<span class="w">              </span>│<span class="w"> </span>grafana<span class="w">        </span>│<span class="w"> </span><span class="m">11</span>.3.6<span class="w">          </span>│<span class="w"> </span><span class="m">12</span>.8.0<span class="w">        </span>│<span class="w"> </span><span class="m">11</span>.3.8<span class="w">              </span>│
-</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>│<span class="w"> </span>default/clusterapi-workload<span class="w"> </span>│<span class="w"> </span>cert-manager<span class="w">         </span>│<span class="w"> </span>cert-manager<span class="w">   </span>│<span class="w"> </span>v1.19.4<span class="w">         </span>│<span class="w"> </span><span class="m">1</span>.21.0<span class="w">        </span>│<span class="w"> </span><span class="m">1</span>.19.6<span class="w">              </span>│
-</span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>└─────────────────────────────┴──────────────────────┴────────────────┴─────────────────┴───────────────┴─────────────────────┘
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>┌─────────────────────────────┬──────────────┬──────────────┬─────────────────┬───────────────┬─────────────────────┐
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>│<span class="w">           </span>CLUSTER<span class="w">           </span>│<span class="w">  </span>NAMESPACE<span class="w">   </span>│<span class="w">     </span>NAME<span class="w">     </span>│<span class="w"> </span>CURRENT<span class="w"> </span>VERSION<span class="w"> </span>│<span class="w"> </span>NEWER<span class="w"> </span>VERSION<span class="w"> </span>│<span class="w"> </span>NEWER<span class="w"> </span>PATCH<span class="w"> </span>VERSION<span class="w"> </span>│
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>├─────────────────────────────┼──────────────┼──────────────┼─────────────────┼───────────────┼─────────────────────┤
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>│<span class="w"> </span>default/clusterapi-workload<span class="w"> </span>│<span class="w"> </span>nats<span class="w">         </span>│<span class="w"> </span>nats<span class="w">         </span>│<span class="w"> </span><span class="m">1</span>.2.9<span class="w">           </span>│<span class="w"> </span><span class="m">2</span>.14.2<span class="w">        </span>│<span class="w"> </span><span class="m">1</span>.2.11<span class="w">              </span>│
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>│<span class="w"> </span>default/clusterapi-workload<span class="w"> </span>│<span class="w"> </span>prometheus<span class="w">   </span>│<span class="w"> </span>prometheus<span class="w">   </span>│<span class="w"> </span><span class="m">26</span>.0.0<span class="w">          </span>│<span class="w"> </span><span class="m">29</span>.18.0<span class="w">       </span>│<span class="w"> </span><span class="m">26</span>.0.1<span class="w">              </span>│
+</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>│<span class="w"> </span>default/clusterapi-workload<span class="w"> </span>│<span class="w"> </span>grafana<span class="w">      </span>│<span class="w"> </span>grafana<span class="w">      </span>│<span class="w"> </span><span class="m">11</span>.3.6<span class="w">          </span>│<span class="w"> </span><span class="m">12</span>.8.0<span class="w">        </span>│<span class="w"> </span><span class="m">11</span>.3.8<span class="w">              </span>│
+</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>│<span class="w"> </span>default/clusterapi-workload<span class="w"> </span>│<span class="w"> </span>cert-manager<span class="w"> </span>│<span class="w"> </span>cert-manager<span class="w"> </span>│<span class="w"> </span>v1.19.4<span class="w">         </span>│<span class="w"> </span><span class="m">1</span>.21.0<span class="w">        </span>│<span class="w"> </span><span class="m">1</span>.19.6<span class="w">              </span>│
+</span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>└─────────────────────────────┴──────────────┴──────────────┴─────────────────┴───────────────┴─────────────────────┘
 </span></code></pre></div>
 <p>A release with no entry in NEWER VERSION or NEWER PATCH VERSION is confirmed up to date as of the last check; a release Sveltos hasn't checked yet simply doesn't appear.</p>
 <p><em>show helm-updates</em> allows filtering by:</p>
@@ -5275,6 +5331,53 @@
 </span><span id="__span-12-10"><a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>                             (Capi or Sveltos). If not specified all cluster types are considered.
 </span><span id="__span-12-11"><a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>     --profile=&lt;name&gt;        Show only the unhealthy resources reported through the (Cluster)Profile with this name.
 </span><span id="__span-12-12"><a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>                             Resources no profile owns are not displayed. If not specified all profiles are considered.
+</span></code></pre></div>
+<h3 id="show-pending-features">show pending-features</h3>
+<p>When a cluster is <a href="../../../../register/features/pausing/">paused</a>, Sveltos does not deploy to it: a change to a ClusterProfile or Profile, or to a ConfigMap or Secret it references, waits until the cluster is resumed. <em>show pending-features</em> displays what is waiting, so you can see what will be deployed once the cluster is resumed.</p>
+<p>The displayed information are:</p>
+<ul>
+<li>The CAPI/Sveltos Cluster in the form namespace/name;</li>
+<li>The (Cluster)Profile that has the change, in the form kind/name;</li>
+<li>The feature with the change (<code>Helm</code>, <code>Resources</code> or <code>Kustomize</code>);</li>
+<li>Why the feature has pending changes (<code>ConfigurationChanged</code>, <code>NotDeployed</code>, <code>PendingRemoval</code> or <code>EvaluationFailed</code>);</li>
+<li>The kind, namespace and name of the item that changed. A Helm chart has kind <code>HelmChart</code>, and its namespace and name are the ones of the release. The kind is in the form Kind.group (just Kind for resources in the core group);</li>
+<li>What happened to the item (<code>Added</code>, <code>Removed</code> or <code>Changed</code>), with more details between parentheses when there are any. For a Helm chart these are the version and whether the values or the patches changed.</li>
+</ul>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>$<span class="w"> </span>sveltosctl<span class="w"> </span>show<span class="w"> </span>pending-features<span class="w"> </span>--namespace<span class="o">=</span>civo<span class="w"> </span>--cluster<span class="o">=</span>civo-cluster1
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>┌────────────────────┬───────────────────────────────────┬───────────┬──────────────────────┬───────────┬───────────────┬─────────────────┬─────────────────────────────────────────────────────┐
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>│<span class="w">      </span>CLUSTER<span class="w">       </span>│<span class="w">              </span>PROFILE<span class="w">              </span>│<span class="w">  </span>FEATURE<span class="w">  </span>│<span class="w">        </span>REASON<span class="w">        </span>│<span class="w">    </span>KIND<span class="w">   </span>│<span class="w">   </span>NAMESPACE<span class="w">   </span>│<span class="w">       </span>NAME<span class="w">      </span>│<span class="w">                        </span>CHANGE<span class="w">                       </span>│
+</span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>├────────────────────┼───────────────────────────────────┼───────────┼──────────────────────┼───────────┼───────────────┼─────────────────┼─────────────────────────────────────────────────────┤
+</span><span id="__span-13-5"><a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>│<span class="w"> </span>civo/civo-cluster1<span class="w"> </span>│<span class="w"> </span>ClusterProfile/civo-nginx-ingress<span class="w"> </span>│<span class="w"> </span>Helm<span class="w">      </span>│<span class="w"> </span>ConfigurationChanged<span class="w"> </span>│<span class="w"> </span>HelmChart<span class="w"> </span>│<span class="w"> </span>ingress-nginx<span class="w"> </span>│<span class="w"> </span>ingress<span class="w">         </span>│<span class="w"> </span>Changed<span class="w"> </span><span class="o">(</span>version:<span class="w"> </span><span class="m">4</span>.11.2<span class="w"> </span>-&gt;<span class="w"> </span><span class="m">4</span>.11.3<span class="p">;</span><span class="w"> </span>values<span class="w"> </span>changed<span class="o">)</span><span class="w"> </span>│
+</span><span id="__span-13-6"><a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>│<span class="w"> </span>civo/civo-cluster1<span class="w"> </span>│<span class="w"> </span>ClusterProfile/civo-baseline-app<span class="w">  </span>│<span class="w"> </span>Resources<span class="w"> </span>│<span class="w"> </span>ConfigurationChanged<span class="w"> </span>│<span class="w"> </span>ConfigMap<span class="w"> </span>│<span class="w"> </span>demo-app<span class="w">      </span>│<span class="w"> </span>app-config<span class="w">      </span>│<span class="w"> </span>Changed<span class="w">                                             </span>│
+</span><span id="__span-13-7"><a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>│<span class="w"> </span>civo/civo-cluster1<span class="w"> </span>│<span class="w"> </span>ClusterProfile/civo-baseline-app<span class="w">  </span>│<span class="w"> </span>Resources<span class="w"> </span>│<span class="w"> </span>ConfigurationChanged<span class="w"> </span>│<span class="w"> </span>Secret<span class="w">    </span>│<span class="w"> </span>demo-app<span class="w">      </span>│<span class="w"> </span>app-credentials<span class="w"> </span>│<span class="w"> </span>Added<span class="w">                                               </span>│
+</span><span id="__span-13-8"><a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>│<span class="w"> </span>civo/civo-cluster1<span class="w"> </span>│<span class="w"> </span>ClusterProfile/civo-cleanup<span class="w">       </span>│<span class="w"> </span>Helm<span class="w">      </span>│<span class="w"> </span>PendingRemoval<span class="w">       </span>│<span class="w"> </span>HelmChart<span class="w"> </span>│<span class="w"> </span>kyverno<span class="w">       </span>│<span class="w"> </span>kyverno<span class="w">         </span>│<span class="w"> </span>Removed<span class="w">                                             </span>│
+</span><span id="__span-13-9"><a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>└────────────────────┴───────────────────────────────────┴───────────┴──────────────────────┴───────────┴───────────────┴─────────────────┴─────────────────────────────────────────────────────┘
+</span></code></pre></div>
+<p>There is one row for each item. When a change cannot be attributed to an item, the feature is displayed on a single row: the KIND, NAMESPACE and NAME cells display <code>-</code> and the CHANGE cell explains why. For instance when the change is in the settings of the profile, or in content fetched from a remote URL.</p>
+<p>Only the clusters with pending features are displayed. When nothing is pending, a note below the table says so. A note also tells when a feature has more changed items than Sveltos reports (50 for each feature), so that an incomplete list is never mistaken for a complete one.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Pending features are reported only while the cluster is paused. After the cluster is resumed Sveltos deploys the changes and the list is empty. See <a href="../../../../register/features/pausing/#see-what-is-pending">Pause Cluster</a> for how Sveltos evaluates them.</p>
+</div>
+<p><em>show pending-features</em> allows filtering by:</p>
+<ul>
+<li>clusters' namespace</li>
+<li>clusters' name</li>
+<li>clusters' type (<code>Capi</code> or <code>Sveltos</code>)</li>
+<li>profile name</li>
+</ul>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>$ sveltosctl show pending-features --help
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>Usage:
+</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>  sveltosctl show pending-features [options] [--namespace=&lt;name&gt;] [--cluster=&lt;name&gt;] [--cluster-type=&lt;type&gt;] [--profile=&lt;name&gt;] [--verbose]
+</span><span id="__span-14-4"><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>
+</span><span id="__span-14-5"><a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>     --namespace=&lt;name&gt;      Show pending features of clusters in this namespace.
+</span><span id="__span-14-6"><a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>                             If not specified all namespaces are considered.
+</span><span id="__span-14-7"><a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>     --cluster=&lt;name&gt;        Show pending features of cluster with name.
+</span><span id="__span-14-8"><a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>                             If not specified all cluster names are considered.
+</span><span id="__span-14-9"><a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>     --cluster-type=&lt;type&gt;   Show pending features of clusters with this type
+</span><span id="__span-14-10"><a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a>                             (Capi or Sveltos). If not specified all cluster types are considered.
+</span><span id="__span-14-11"><a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a>     --profile=&lt;name&gt;        Show only the pending features of the (Cluster)Profile with this name.
+</span><span id="__span-14-12"><a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a>                             If not specified all profiles are considered.
 </span></code></pre></div>
 
 

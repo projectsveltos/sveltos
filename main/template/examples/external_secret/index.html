@@ -5032,12 +5032,12 @@
 <p>Note the ownerReferences field is reset. If a resource points to a non-existent owner, garbage collection might silently delete it. So resetting the field before asking Sveltos to copy it.</p>
 <p>Using sveltos CLI, it is possible to verify Sveltos has propagated the information to all managed clusters.</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>$ sveltosctl show addons
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>+-----------------------------+---------------+-----------+------+---------+-------------------------------+------------------+
-</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>|           CLUSTER           | RESOURCE TYPE | NAMESPACE | NAME | VERSION |             TIME              | CLUSTER PROFILES |
-</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>+-----------------------------+---------------+-----------+------+---------+-------------------------------+------------------+
-</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>| default/clusterapi-workload | :Secret       | default   | eso  | N/A     | 2023-07-24 05:18:19 -0700 PDT | deploy-resources |
-</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>| gke/production              | :Secret       | default   | eso  | N/A     | 2023-07-24 05:18:29 -0700 PDT | deploy-resources |
-</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>+-----------------------------+---------------+-----------+------+---------+-------------------------------+------------------+
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>┌─────────────────────────────┬─────────────────────────────────┬────────┬───────────┬──────┬─────────┬──────────────────────┐
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>│           CLUSTER           │             PROFILES            │  KIND  │ NAMESPACE │ NAME │ VERSION │         TIME         │
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>├─────────────────────────────┼─────────────────────────────────┼────────┼───────────┼──────┼─────────┼──────────────────────┤
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>│ default/clusterapi-workload │ ClusterProfile/deploy-resources │ Secret │ default   │ eso  │ -       │ 2023-07-24T12:18:19Z │
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>│ gke/production              │ ClusterProfile/deploy-resources │ Secret │ default   │ eso  │ -       │ 2023-07-24T12:18:29Z │
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>└─────────────────────────────┴─────────────────────────────────┴────────┴───────────┴──────┴─────────┴──────────────────────┘
 </span></code></pre></div>
 
 

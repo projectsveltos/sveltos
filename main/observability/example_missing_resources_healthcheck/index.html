@@ -5012,11 +5012,11 @@
 </div>
 <h3 id="observed-output">Observed Output</h3>
 <p>When the <code>metrics</code> namespace contains no Deployments, <code>sveltosctl show health</code> displays a synthetic degraded entry. The <code>NAME</code> column is empty because no individual resource was found — Sveltos creates one entry per <code>ResourceSelector</code> to identify which GVK and namespace had no matches.</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>+-----------------------------+------------------------------+-----------+------+-------------------------------------------+
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>|           CLUSTER           |             GVK              | NAMESPACE | NAME |                  MESSAGE                  |
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>+-----------------------------+------------------------------+-----------+------+-------------------------------------------+
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>| default/clusterapi-workload | apps/v1, Kind=Deployment     | metrics   |      | No deployments found in namespace metrics |
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>+-----------------------------+------------------------------+-----------+------+-------------------------------------------+
+<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>┌─────────────────────────────┬─────────────────┬───────────┬──────┬───────────────────────────────────────────┐
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>│           CLUSTER           │       KIND      │ NAMESPACE │ NAME │                  MESSAGE                  │
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>├─────────────────────────────┼─────────────────┼───────────┼──────┼───────────────────────────────────────────┤
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>│ default/clusterapi-workload │ Deployment.apps │ metrics   │      │ No deployments found in namespace metrics │
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>└─────────────────────────────┴─────────────────┴───────────┴──────┴───────────────────────────────────────────┘
 </span></code></pre></div>
 <p>Once deployments are present and healthy, the entry disappears and a recovery notification is sent.</p>
 
