@@ -5391,7 +5391,7 @@
 </span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>  sveltos-agent-&lt;cluster&gt;            ──► connects to managed cluster API
 </span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>  drift-detection-manager-&lt;cluster&gt;  ──► connects to managed cluster API (if needed)
 </span></code></pre></div>
-<p><strong>RBAC in managed clusters:</strong> None. Sveltos creates no <code>ServiceAccount</code>, <code>ClusterRole</code>, or <code>Deployment</code> in managed clusters. The only requirement is that the kubeconfig for each managed cluster — stored as a <code>Secret</code> in the management cluster and referenced by <code>SveltosCluster</code> — grants the permissions Sveltos needs.</p>
+<p><strong>RBAC in managed clusters:</strong> None. Sveltos creates no <code>ServiceAccount</code>, <code>ClusterRole</code>, or <code>Deployment</code> in managed clusters. The only requirement is that the kubeconfig for each managed cluster — stored as a <code>Secret</code> in the management cluster and referenced by <code>SveltosCluster</code> — grants the permissions Sveltos needs. The exception is <a href="../../../features/multi-tenancy-sharing-cluster/"><code>RoleRequest</code></a>: it creates a <code>ServiceAccount</code>, with the <code>Role</code>/<code>ClusterRole</code> and bindings it references, in the managed clusters it selects.</p>
 <p>The kubeconfig must allow:</p>
 <ul>
 <li><code>get</code>, <code>list</code>, <code>watch</code> on <code>*.*</code> for the sveltos-agent to evaluate classification, event, and health-check rules</li>

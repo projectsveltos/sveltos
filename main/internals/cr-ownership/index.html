@@ -5182,15 +5182,15 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#rolerequest-rbac-resources" class="md-nav__link">
+  <a href="#rolerequest-serviceaccount-and-rbac-resources" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        RoleRequest → RBAC Resources
+        RoleRequest → ServiceAccount and RBAC Resources
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="RoleRequest → RBAC Resources">
+    <nav class="md-nav" aria-label="RoleRequest → ServiceAccount and RBAC Resources">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -6017,15 +6017,15 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#rolerequest-rbac-resources" class="md-nav__link">
+  <a href="#rolerequest-serviceaccount-and-rbac-resources" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        RoleRequest → RBAC Resources
+        RoleRequest → ServiceAccount and RBAC Resources
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="RoleRequest → RBAC Resources">
+    <nav class="md-nav" aria-label="RoleRequest → ServiceAccount and RBAC Resources">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -6651,36 +6651,38 @@
 </span><span id="__span-7-12"><a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="w">    </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">clusters</span>
 </span></code></pre></div>
 <hr />
-<h3 id="rolerequest-rbac-resources">RoleRequest → RBAC Resources</h3>
+<h3 id="rolerequest-serviceaccount-and-rbac-resources">RoleRequest → ServiceAccount and RBAC Resources</h3>
 <p>Multi-tenancy RBAC provisioning.</p>
 <pre class="mermaid"><code>graph TB
     A[RoleRequest] --&gt;|creates in| B[Managed Clusters]
-    B --&gt;|deploys| C[Role]
-    B --&gt;|deploys| D[RoleBinding]
-    C --&gt;|grants permissions to| E[ServiceAccount]
+    B --&gt;|deploys| F[ServiceAccount]
+    B --&gt;|deploys| C[Role / ClusterRole]
+    B --&gt;|deploys| D[RoleBinding / ClusterRoleBinding]
     D --&gt;|binds| C
-    D --&gt;|to| E</code></pre>
+    D --&gt;|to| F</code></pre>
 <p><strong>Owner</strong>: <code>RoleRequest</code></p>
-<p><strong>Created Resources</strong>: <code>Role</code> and <code>RoleBinding</code> in managed clusters</p>
-<p><strong>Controller</strong>: <code>role-request-controller</code></p>
+<p><strong>Created Resources</strong>: a <code>ServiceAccount</code> representing the tenant admin, the <code>Role</code>/<code>ClusterRole</code> instances found in the referenced ConfigMaps/Secrets, and the <code>RoleBinding</code>/<code>ClusterRoleBinding</code> instances binding them to the ServiceAccount, in managed clusters</p>
+<p><strong>Controller</strong>: <code>access-manager</code></p>
 <p><strong>API Version</strong>: <code>lib.projectsveltos.io/v1beta1</code></p>
 <h4 id="when-created_7">When Created</h4>
 <ul>
 <li>Clusters match the <code>clusterSelector</code> in RoleRequest</li>
-<li>Role and RoleBinding are deployed to each matching cluster</li>
-<li>Permissions are granted to specified ServiceAccount</li>
+<li>The ServiceAccount is created in <code>managedClusterServiceAccountNamespace</code>, in the Sveltos namespace if not set. A namespace chosen by the RoleRequest must already exist: it is never created. The namespace Sveltos runs in is created when missing</li>
+<li>Role/ClusterRole and bindings are deployed to each matching cluster</li>
+<li>Permissions are granted to the ServiceAccount</li>
 </ul>
 <h4 id="when-deleted_4">When Deleted</h4>
 <ul>
 <li>RoleRequest is deleted</li>
 <li>Cluster stops matching the selector</li>
-<li>Deployment is withdrawn per policy</li>
+<li>The ServiceAccount, the Roles/ClusterRoles and the bindings are removed from the cluster. The namespace is left untouched</li>
 </ul>
 <h4 id="relationship-with-other-crs_8">Relationship with Other CRs</h4>
 <ul>
 <li>RoleRequest selects clusters similar to ClusterProfile</li>
-<li>Deploys RBAC resources (Role, RoleBinding) to matched clusters</li>
-<li>Used for multi-tenancy scenarios</li>
+<li>Deploys a ServiceAccount and RBAC resources to matched clusters</li>
+<li>Used for multi-tenancy scenarios: ClusterProfile, Profile, EventSource, EventTrigger and HealthCheck of a tenant admin are deployed/evaluated as that ServiceAccount</li>
+<li>All RoleRequests granting permissions to the same tenant admin in the same cluster share one ServiceAccount, so they must agree on its namespace</li>
 </ul>
 <h4 id="example_8">Example</h4>
 <div class="language-yaml highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lib.projectsveltos.io/v1beta1</span>
@@ -6691,11 +6693,13 @@
 </span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">  </span><span class="nt">clusterSelector</span><span class="p">:</span>
 </span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="w">    </span><span class="nt">matchLabels</span><span class="p">:</span>
 </span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="w">      </span><span class="nt">tenant</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">team-alpha</span>
-</span><span id="__span-8-9"><a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="w">  </span><span class="nt">roleRefs</span><span class="p">:</span>
-</span><span id="__span-8-10"><a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tenant-admin</span>
-</span><span id="__span-8-11"><a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="w">    </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">team-alpha</span>
-</span><span id="__span-8-12"><a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="w">    </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Role</span>
-</span><span id="__span-8-13"><a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="w">  </span><span class="nt">admin</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">team-alpha-admin</span>
+</span><span id="__span-8-9"><a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="w">  </span><span class="nt">serviceAccountName</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">team-alpha-admin</span>
+</span><span id="__span-8-10"><a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="w">  </span><span class="nt">serviceAccountNamespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">team-alpha</span>
+</span><span id="__span-8-11"><a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="w">  </span><span class="nt">managedClusterServiceAccountNamespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">team-alpha-tools</span>
+</span><span id="__span-8-12"><a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="w">  </span><span class="nt">roleRefs</span><span class="p">:</span>
+</span><span id="__span-8-13"><a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tenant-admin</span>
+</span><span id="__span-8-14"><a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="w">    </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">team-alpha</span>
+</span><span id="__span-8-15"><a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a><span class="w">    </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ConfigMap</span>
 </span></code></pre></div>
 <hr />
 <h3 id="reloader-automatic-rolling-updates">Reloader → Automatic Rolling Updates</h3>

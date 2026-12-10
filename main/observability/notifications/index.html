@@ -5456,6 +5456,7 @@ It must return an <strong>array of tables</strong> (structured instances), with 
 <div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>projectsveltos.io/admin-name: &lt;admin&gt;
 </span></code></pre></div>
 <p>Sveltos will ensure the tenant admin can define notifications only by looking at the resources it has been <a href="../../features/multi-tenancy-sharing-cluster/">authorized to by platform admin</a>.</p>
+<p>Sveltos deploys the HealthCheck to the managed clusters and evaluates it there. It uses the ServiceAccount that the <code>RoleRequest</code> created for the tenant admin. The ServiceAccount is in the namespace set by <code>managedClusterServiceAccountNamespace</code>, which defaults to the Sveltos namespace. To indicate which namespace, Sveltos sets the annotation <code>projectsveltos.io/managed-cluster-serviceaccount-namespace</code> on the HealthCheck it deploys to the managed cluster. The annotation is not set when the ServiceAccount is in the Sveltos namespace.</p>
 <p>Sveltos suggests using the below Kyverno ClusterPolicy, which takes care of adding proper labels to each HealthCheck at creation time.</p>
 <div class="admonition example">
 <div class="language-yaml highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nn">---</span>
