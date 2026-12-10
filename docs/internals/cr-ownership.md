@@ -507,45 +507,47 @@ spec:
 
 ---
 
-### RoleRequest → RBAC Resources
+### RoleRequest → ServiceAccount and RBAC Resources
 
 Multi-tenancy RBAC provisioning.
 
 ```mermaid
 graph TB
     A[RoleRequest] -->|creates in| B[Managed Clusters]
-    B -->|deploys| C[Role]
-    B -->|deploys| D[RoleBinding]
-    C -->|grants permissions to| E[ServiceAccount]
+    B -->|deploys| F[ServiceAccount]
+    B -->|deploys| C[Role / ClusterRole]
+    B -->|deploys| D[RoleBinding / ClusterRoleBinding]
     D -->|binds| C
-    D -->|to| E
+    D -->|to| F
 ```
 
 **Owner**: `RoleRequest`
 
-**Created Resources**: `Role` and `RoleBinding` in managed clusters
+**Created Resources**: a `ServiceAccount` representing the tenant admin, the `Role`/`ClusterRole` instances found in the referenced ConfigMaps/Secrets, and the `RoleBinding`/`ClusterRoleBinding` instances binding them to the ServiceAccount, in managed clusters
 
-**Controller**: `role-request-controller`
+**Controller**: `access-manager`
 
 **API Version**: `lib.projectsveltos.io/v1beta1`
 
 #### When Created
 
 - Clusters match the `clusterSelector` in RoleRequest
-- Role and RoleBinding are deployed to each matching cluster
-- Permissions are granted to specified ServiceAccount
+- The ServiceAccount is created in `managedClusterServiceAccountNamespace`, in the Sveltos namespace if not set. A namespace chosen by the RoleRequest must already exist: it is never created. The namespace Sveltos runs in is created when missing
+- Role/ClusterRole and bindings are deployed to each matching cluster
+- Permissions are granted to the ServiceAccount
 
 #### When Deleted
 
 - RoleRequest is deleted
 - Cluster stops matching the selector
-- Deployment is withdrawn per policy
+- The ServiceAccount, the Roles/ClusterRoles and the bindings are removed from the cluster. The namespace is left untouched
 
 #### Relationship with Other CRs
 
 - RoleRequest selects clusters similar to ClusterProfile
-- Deploys RBAC resources (Role, RoleBinding) to matched clusters
-- Used for multi-tenancy scenarios
+- Deploys a ServiceAccount and RBAC resources to matched clusters
+- Used for multi-tenancy scenarios: ClusterProfile, Profile, EventSource, EventTrigger and HealthCheck of a tenant admin are deployed/evaluated as that ServiceAccount
+- All RoleRequests granting permissions to the same tenant admin in the same cluster share one ServiceAccount, so they must agree on its namespace
 
 #### Example
 
@@ -558,11 +560,13 @@ spec:
   clusterSelector:
     matchLabels:
       tenant: team-alpha
+  serviceAccountName: team-alpha-admin
+  serviceAccountNamespace: team-alpha
+  managedClusterServiceAccountNamespace: team-alpha-tools
   roleRefs:
   - name: tenant-admin
     namespace: team-alpha
-    kind: Role
-  admin: team-alpha-admin
+    kind: ConfigMap
 ```
 
 ---

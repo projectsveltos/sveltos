@@ -394,6 +394,8 @@ projectsveltos.io/admin-name: <admin>
 
 Sveltos will ensure the tenant admin can define notifications only by looking at the resources it has been [authorized to by platform admin](../features/multi-tenancy-sharing-cluster.md).
 
+Sveltos deploys the HealthCheck to the managed clusters and evaluates it there. It uses the ServiceAccount that the `RoleRequest` created for the tenant admin. The ServiceAccount is in the namespace set by `managedClusterServiceAccountNamespace`, which defaults to the Sveltos namespace. To indicate which namespace, Sveltos sets the annotation `projectsveltos.io/managed-cluster-serviceaccount-namespace` on the HealthCheck it deploys to the managed cluster. The annotation is not set when the ServiceAccount is in the Sveltos namespace.
+
 Sveltos suggests using the below Kyverno ClusterPolicy, which takes care of adding proper labels to each HealthCheck at creation time.
 
 !!! example ""
