@@ -94,8 +94,9 @@ spec:
                 description: |-
                   ManagedClusterServiceAccountNamespace is the namespace, in each matching managed cluster,
                   where the ServiceAccount representing the tenant admin is created.
-                  If not set, the Sveltos namespace is used.
-                  The namespace is created if it does not exist. If it already exists, it is used as is.
+                  If not set, the Sveltos namespace is used. Sveltos creates the namespace it runs in when missing.
+                  Any other namespace is never created by Sveltos: it must already exist in the managed cluster,
+                  otherwise the RoleRequest reports a failure for that cluster and is retried.
                   For a given tenant admin (ServiceAccountNamespace/ServiceAccountName) and managed cluster,
                   all RoleRequests matching that cluster must resolve to the same namespace. The first
                   RoleRequest deployed in a cluster decides it; any RoleRequest asking for a different
