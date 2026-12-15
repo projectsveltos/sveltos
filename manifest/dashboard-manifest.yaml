@@ -56,6 +56,8 @@ rules:
         - clusterconfigurations
         - clusterprofiles
         - clusterprofiles/status
+        - clusterpromotions
+        - clusterpromotions/status
         - clusterreports
         - clustersummaries
         - clustersummaries/status
@@ -228,6 +230,7 @@ rules:
     - apiGroups:
         - config.projectsveltos.io
       resources:
+        - clusterpromotions
         - clustersummaries
       verbs:
         - get
@@ -284,6 +287,7 @@ rules:
         - config.projectsveltos.io
       resources:
         - clusterprofiles
+        - clusterpromotions
         - clustersummaries
         - profiles
       verbs:
