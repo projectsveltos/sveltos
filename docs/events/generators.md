@@ -122,7 +122,7 @@ It can be expressed as a template and instantiated with the same data as a `name
           name: "{{ .Cluster.metadata.name }}-{{ .Resource.metadata.name }}-generated"
     ```
 
-    The ClusterProfile created by the EventTrigger reads the generated ConfigMap where it is created, so a reference to it (here `templateResourceRefs`) must use the same namespace.
+The ClusterProfile created by the EventTrigger reads the generated ConfigMap where it is created, so a reference to it (here `templateResourceRefs`) must use the same namespace.
 
 Sveltos removes the generated resources when they are not needed anymore, in whichever namespace they were created.
 
