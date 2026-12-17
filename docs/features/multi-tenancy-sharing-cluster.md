@@ -118,7 +118,7 @@ The following rules apply:
 
 #### EventTriggers
 
-The same applies to an EventTrigger carrying the ServiceAccount labels: the ConfigMaps, Secrets and Flux sources referenced by `configMapGenerator`, `secretGenerator`, `policyRefs` and `valuesFrom` are read impersonating the ServiceAccount.
+The same applies to an EventTrigger with the ServiceAccount labels. It reads the ConfigMaps, Secrets and Flux sources referenced by `configMapGenerator`, `secretGenerator`, `policyRefs` and `valuesFrom` while impersonating the ServiceAccount.
 
 The ConfigMaps/Secrets the EventTrigger instantiates are created in the Sveltos namespace, unless __spec.instantiatedResourceNamespace__ is set. In that case they are created impersonating the ServiceAccount, in the namespace of choice, and the ServiceAccount needs no permission in the Sveltos namespace. See [Generators](../events/generators.md#namespace-of-the-generated-resource) for the permissions needed.
 
