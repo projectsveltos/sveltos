@@ -244,6 +244,43 @@ $ sveltosctl show addons
 └───────────────┴────────────────────────┴───────────┴───────────┴────────────────┴─────────┴──────────────────────┘
 ```
 
+## How Quickly a Cluster Is Declared Down
+
+A ClusterSet or Set only selects clusters whose connection from the management cluster is healthy. Sveltos verifies the connection to every SveltosCluster periodically. A cluster is declared down, and the ClusterSet selects another one, after __consecutiveFailureThreshold__ consecutive failed checks:
+
+__time to detect a failure = connectionCheckInterval x consecutiveFailureThreshold__
+
+Both are fields of the SveltosCluster spec.
+
+| Field | Default | Description |
+|---|---|---|
+| `spec.connectionCheckInterval` | `1m` | How often Sveltos verifies the connection to the cluster. The minimum value is `5s`. |
+| `spec.consecutiveFailureThreshold` | `3` | Number of consecutive failed checks before the connection is reported as down in `status.connectionStatus`. |
+
+With the defaults, an unreachable cluster is declared down after about three minutes. To fail over faster, lower the interval and the threshold on the clusters of the set. For instance, a check every 5 seconds with a threshold of 2 detects a failure in about 10 seconds:
+
+```yaml
+apiVersion: lib.projectsveltos.io/v1beta1
+kind: SveltosCluster
+metadata:
+  name: cluster1
+  namespace: civo
+  labels:
+    env: prod
+spec:
+  connectionCheckInterval: 5s
+  consecutiveFailureThreshold: 2
+```
+
+!!! note
+    A shorter interval means more requests to the managed cluster API server, and a lower threshold makes a short network glitch enough to trigger a failover. Choose values that fit how quickly you need to react and how stable the connection to your clusters is.
+
+!!! note
+    When a cluster is declared down, `status.connectionStatus` is set to `Down`. `status.ready` is not changed.
+    A cluster whose connection is down is not selected by a ClusterSet or Set.
+    A ClusterProfile or Profile that selects clusters by label keeps matching it, so the add-ons already deployed there are not removed.
+    A ClusterProfile or Profile that references the set follows the set: its add-ons are deployed to the newly selected cluster, and removed from the cluster that is not selected anymore once Sveltos can reach it again.
+
 ## Summary
 
 ClusterSet and Set in Sveltos provide a powerful mechanism for managing cluster deployments and enabling automated failover for high availability in your applications.
