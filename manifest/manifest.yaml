@@ -16204,6 +16204,15 @@ spec:
                                     type: object
                                 type: array
                                 x-kubernetes-list-type: atomic
+                            lastHandledRequest:
+                                description: |-
+                                    LastHandledRequest is the value of the profile.projectsveltos.io/request annotation
+                                    the ClusterSummary had the last time it was reconciled with all its features deployed and in sync
+                                    with the current configuration (spec and content of the referenced resources).
+                                    A client changes what is deployed, then sets a new value for the annotation on the
+                                    Profile/ClusterProfile: once LastHandledRequest is equal to that value, FeatureSummaries
+                                    describes the outcome of the change.
+                                type: string
                             nextReconcileTime:
                                 description: |-
                                     NextReconcileTime is the earliest time when this resource should be reconciled again.
@@ -18921,12 +18930,12 @@ rules:
         - ""
       resources:
         - configmaps
-        - secrets
       verbs:
         - create
         - delete
         - get
         - list
+        - patch
         - update
         - watch
     - apiGroups:
@@ -18936,6 +18945,17 @@ rules:
       verbs:
         - get
         - list
+    - apiGroups:
+        - ""
+      resources:
+        - secrets
+      verbs:
+        - create
+        - delete
+        - get
+        - list
+        - update
+        - watch
     - apiGroups:
         - '*'
       resources:
@@ -20935,6 +20955,9 @@ spec:
                                                 Assuming there is a Flux GitRepository named 'flux-system' in the 'flux-system' namespace
                                                 syncing 'https://github.com/projectsveltos/helm-charts.git/', and the Helm charts are
                                                 located in the 'charts/projectsveltos' directory of that repository.
+
+                                                When the HelmChart is part of a Profile, <flux source namespace> is always set to the
+                                                Profile namespace, whatever value is specified.
                                             minLength: 1
                                             type: string
                                         signatureVerification:
