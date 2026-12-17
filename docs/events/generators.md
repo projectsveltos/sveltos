@@ -128,7 +128,7 @@ Sveltos removes the generated resources when they are not needed anymore, in whi
 
 #### Tenant admins
 
-An EventTrigger created by a [tenant admin](../features/multi-tenancy-sharing-cluster.md) carries the labels naming its ServiceAccount. For such an EventTrigger:
+An EventTrigger created by a [tenant admin](https://github.com/projectsveltos/sveltos/pull/features/[multi-tenancy-sharing-cluster.md](http://multi-tenancy-sharing-cluster.md)) carries labels that name its ServiceAccount. For such an EventTrigger:
 
 - the `ConfigMap/Secret` named by `configMapGenerator`, `secretGenerator`, `policyRefs` and `valuesFrom` are read impersonating the ServiceAccount, so the ServiceAccount needs `get` on them;
 - when `instantiatedResourceNamespace` is **not** set, the generated resources are created in the Sveltos namespace and the ServiceAccount needs permission to read ConfigMaps/Secrets in that namespace, as the ClusterProfile that references them is also deployed as the ServiceAccount;
