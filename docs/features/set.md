@@ -24,7 +24,7 @@ This enables automated deployments and failover across healthy clusters in your 
 3. Failover: If a selected cluster becomes unavailable, Sveltos automatically picks another healthy one from the matching pool to maintain the desired number of active clusters (up to the maxReplicas limit).
 
 ### Referencing ClusterSet/Set in a ClusterProfile/Profile
-A ClusterProfile or Profile can reference a ClusterSet or Set by specifying its name. The add-ons defined in the profile will only be deployed to the currently selected clusters within the referenced set.
+A ClusterProfile or Profile can reference a ClusterSet or Set by specifying its name in the __spec.setRefs__ field (see [ClusterProfile](../addons/clusterprofile.md#specsetrefs) and [Profile](../addons/profile.md#specsetrefs)): a ClusterProfile references ClusterSets, a Profile references Sets. The add-ons defined in the profile will only be deployed to the currently selected clusters within the referenced set.
 
 The add-ons defined in the ClusterProfile/Profile will be deployed only to the currently selected clusters within the referenced ClusterSet/Set.
 This enables dynamic deployment management based on the available and healthy clusters in the set.
@@ -250,7 +250,7 @@ A ClusterSet or Set only selects clusters whose connection from the management c
 
 __time to detect a failure = connectionCheckInterval x consecutiveFailureThreshold__
 
-Both are fields of the SveltosCluster spec.
+Both are fields of the SveltosCluster spec (see also [Readiness and Liveness Cluster Checks](../register/readiness_liveness_checks.md)).
 
 | Field | Default | Description |
 |---|---|---|
