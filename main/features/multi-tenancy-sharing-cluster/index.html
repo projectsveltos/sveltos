@@ -3434,6 +3434,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="ServiceAccount namespace in the managed cluster">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#eventtriggers" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        EventTriggers
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -5039,6 +5056,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="ServiceAccount namespace in the managed cluster">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#eventtriggers" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        EventTriggers
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -5245,6 +5279,9 @@
 <li><strong>Changing the namespace moves the ServiceAccount.</strong> If the <code>RoleRequest</code> is the only one granting permissions to the tenant admin in the cluster, Sveltos creates the ServiceAccount in the new namespace, points the RoleBindings/ClusterRoleBindings to it, then removes the one in the old namespace;</li>
 <li><strong>The namespace is never removed.</strong> When the <code>RoleRequest</code> is deleted, or a cluster stops matching its <code>clusterSelector</code>, Sveltos removes the ServiceAccount, the Roles/ClusterRoles and the bindings it deployed from the cluster. The namespace is left untouched. If the cluster matches again, everything is deployed again.</li>
 </ol>
+<h4 id="eventtriggers">EventTriggers</h4>
+<p>The same applies to an EventTrigger with the ServiceAccount labels. It reads the ConfigMaps, Secrets and Flux sources referenced by <code>configMapGenerator</code>, <code>secretGenerator</code>, <code>policyRefs</code> and <code>valuesFrom</code> while impersonating the ServiceAccount.</p>
+<p>The ConfigMaps/Secrets the EventTrigger instantiates are created in the Sveltos namespace, unless <strong>spec.instantiatedResourceNamespace</strong> is set. In that case they are created impersonating the ServiceAccount, in the namespace of choice, and the ServiceAccount needs no permission in the Sveltos namespace. See <a href="../../events/generators/#namespace-of-the-generated-resource">Generators</a> for the permissions needed.</p>
 <h3 id="permissions-the-tenant-admin-needs">Permissions the tenant admin needs</h3>
 <p>The Roles referenced by a <code>RoleRequest</code> define what the tenant admin can do in the managed cluster. When the tenant admin creates a ClusterProfile or Profile to deploy resources in a namespace, Sveltos first checks that the namespace exists. So include <code>get</code> on <code>namespaces</code> in the permissions granted, for instance:</p>
 <div class="admonition example">

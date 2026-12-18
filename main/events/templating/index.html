@@ -5136,6 +5136,10 @@
 <li>If the resource does not have the annotation <strong>projectsveltos.io/instantiate</strong> set, the generated Sveltos ClusterProfile will directly reference the same fetched <code>ConfigMap/Secret</code> resource. If the annotation <strong>projectsveltos.io/template</strong> is set, the Sveltos addon controller will first instantiate the resource (meaning it will process any templates within it) before deploying it to any matching clusters.</li>
 <li>If a resource has the <strong>projectsveltos.io/instantiate</strong> annotation, the EventTrigger component will be responsible for creating a new ConfigMap or Secret. It will use the event resource's data along with information from the managed cluster where the event occurred. The resulting Sveltos ClusterProfile will then reference this newly instantiated <code>ConfigMap/ Secret</code>.</li>
 </ol>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The <code>ConfigMap/Secret</code> instantiated by the EventTrigger are created in the namespace Sveltos is deployed in. Set <strong>spec.instantiatedResourceNamespace</strong> to create them in another namespace. It can be expressed as a template (for instance <code>{{ .Cluster.metadata.namespace }}</code>). See <a href=".././generators/#namespace-of-the-generated-resource">Generators</a>.</p>
+</div>
 <div class="admonition example">
 <p class="admonition-title">Example: EventTrigger.spec.policyRefs</p>
 <p><strong>EventTrigger.spec.policyRefs Template Details</strong></p>
