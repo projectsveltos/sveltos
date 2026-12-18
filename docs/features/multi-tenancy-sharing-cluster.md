@@ -116,6 +116,12 @@ The following rules apply:
 1. **Changing the namespace moves the ServiceAccount.** If the `RoleRequest` is the only one granting permissions to the tenant admin in the cluster, Sveltos creates the ServiceAccount in the new namespace, points the RoleBindings/ClusterRoleBindings to it, then removes the one in the old namespace;
 1. **The namespace is never removed.** When the `RoleRequest` is deleted, or a cluster stops matching its `clusterSelector`, Sveltos removes the ServiceAccount, the Roles/ClusterRoles and the bindings it deployed from the cluster. The namespace is left untouched. If the cluster matches again, everything is deployed again.
 
+#### EventTriggers
+
+The same applies to an EventTrigger with the ServiceAccount labels. It reads the ConfigMaps, Secrets and Flux sources referenced by `configMapGenerator`, `secretGenerator`, `policyRefs` and `valuesFrom` while impersonating the ServiceAccount.
+
+The ConfigMaps/Secrets the EventTrigger instantiates are created in the Sveltos namespace, unless __spec.instantiatedResourceNamespace__ is set. In that case they are created impersonating the ServiceAccount, in the namespace of choice, and the ServiceAccount needs no permission in the Sveltos namespace. See [Generators](../events/generators.md#namespace-of-the-generated-resource) for the permissions needed.
+
 ### Permissions the tenant admin needs
 
 The Roles referenced by a `RoleRequest` define what the tenant admin can do in the managed cluster. When the tenant admin creates a ClusterProfile or Profile to deploy resources in a namespace, Sveltos first checks that the namespace exists. So include `get` on `namespaces` in the permissions granted, for instance:

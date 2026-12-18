@@ -430,7 +430,9 @@ projectsveltos.io/admin-name: <admin>
 
 Sveltos deploys the `EventSource` to the managed clusters and evaluates it there. It uses the ServiceAccount that the `RoleRequest` created for the tenant admin. The ServiceAccount is in the namespace set by `managedClusterServiceAccountNamespace`, which defaults to the Sveltos namespace. To indicate which namespace, Sveltos sets the annotation `projectsveltos.io/managed-cluster-serviceaccount-namespace` on the `EventSource` it deploys to the managed cluster. The annotation is not set when the ServiceAccount is in the Sveltos namespace.
 
-When an `EventTrigger` instantiates templates, Sveltos creates ConfigMaps. It stores them in the management cluster's `projectsveltos` namespace. The `EventTrigger` creates a `ClusterProfile` that references them. Sveltos reads them acting as the tenant admin, so the tenant admin needs `get`, `list` and `watch` on ConfigMaps in that namespace.
+When an `EventTrigger` instantiates templates or generates ConfigMaps/Secrets, Sveltos creates them in the management cluster. By default they are in the namespace Sveltos is deployed in (`projectsveltos` unless Sveltos is deployed elsewhere). The `EventTrigger` creates a `ClusterProfile` that references them. Sveltos reads them acting as the tenant admin, so the tenant admin needs `get`, `list` and `watch` on ConfigMaps in that namespace.
+
+To avoid giving the tenant admin any permission in the Sveltos namespace, set `spec.instantiatedResourceNamespace` on the `EventTrigger` (it can be a template, for instance `{{ .Cluster.metadata.namespace }}`). Sveltos then creates the resources in that namespace, acting as the tenant admin, which needs `get`, `create` and `patch` on ConfigMaps/Secrets there. See [Generators](./generators.md#namespace-of-the-generated-resource).
 
 Sveltos recommends using the below Kyverno ClusterPolicy, which will ensure adding the label defined to each `EventSource` during creation time.
 
