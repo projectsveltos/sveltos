@@ -32,7 +32,7 @@ For [Github repositories](https://docs.renovatebot.com/modules/platform/github/)
 
 **Note:** The Sveltos manager was introduced with version [38.124.0](https://github.com/renovatebot/renovate/releases/tag/38.124.0) of Renovate. You must use this version or newer to use the [Sveltos manager](https://docs.renovatebot.com/modules/manager/sveltos/).
 
-The Sveltos manager for renovate supports dependency management for [`helmCharts`](https://projectsveltos.github.io/sveltos/addons/helm_charts/) specs for all relevant sveltos resources. Refer to the upstream manager documentation for a detailed explanation.
+The Sveltos manager for renovate supports dependency management for [`helmCharts`](https://docs.projectsveltos.io/addons/helm_charts/) specs for all relevant sveltos resources. Refer to the upstream manager documentation for a detailed explanation.
 
 A very simple configuration for the Sveltos manager looks like this:
 

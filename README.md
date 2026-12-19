@@ -11,7 +11,7 @@
 
 | 🌐 Website | 📚 Documentation | 📅 Book a Demo | 💼 Enterprise Support | 🏢 Adopters |
 |:---:|:---:|:---:|:---:|:---:|
-| [Visit](https://website.projectsveltos.io) | [Get Started](https://projectsveltos.github.io/sveltos/) | [Schedule 30 min](https://cal.com/gianluca-mardente-nuclsu/30min) | [Contact Us](mailto:gianluca@projectsveltos.io) | [View List](https://github.com/projectsveltos/adopters/blob/main/ADOPTERS.md) |
+| [Visit](https://projectsveltos.io) | [Get Started](https://docs.projectsveltos.io/) | [Schedule 30 min](https://cal.com/gianluca-mardente-nuclsu/30min) | [Contact Us](mailto:gianluca@projectsveltos.io) | [View List](https://github.com/projectsveltos/adopters/blob/main/ADOPTERS.md) |
 
 </div>
 
@@ -20,7 +20,7 @@
 
 <img src="https://raw.githubusercontent.com/projectsveltos/sveltos/main/docs/assets/logo.png" width="200">
 
-Please refer to the Sveltos [documentation website](https://projectsveltos.github.io/sveltos/).
+Please refer to the Sveltos [documentation website](https://docs.projectsveltos.io/).
 
 ## Contributing
 

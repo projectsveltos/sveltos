@@ -44,7 +44,7 @@ Sveltos ensures the systems are always **consistent** and **predictable**, preve
 ![Configuration drift recovery](../assets/reconcile_configuration_drift.gif)
 
 !!! note
-    To learn more about the available `syncMode` options, take a look [here](https://projectsveltos.github.io/sveltos/main/addons/clusterprofile/#specsyncmode).
+    To learn more about the available `syncMode` options, take a look [here](https://docs.projectsveltos.io/main/addons/clusterprofile/#specsyncmode).
 
 ## Which Resources Drifted
 

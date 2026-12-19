@@ -25,7 +25,7 @@ An `EventSource` is configured to detect namespaces within different Sveltos **m
 
 ### EventSource
 
-To define the logic based on the use case, we used Lua. This is how the `EventSource` resource looks. More information about Lua can be found [here](https://projectsveltos.github.io/sveltos/main/template/lua/).
+To define the logic based on the use case, we used Lua. This is how the `EventSource` resource looks. More information about Lua can be found [here](https://docs.projectsveltos.io/main/template/lua/).
 
 !!! Example "EventSource namespace-watcher"
     ```yaml

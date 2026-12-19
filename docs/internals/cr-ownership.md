@@ -696,4 +696,4 @@ Key ownership patterns:
 6. **Classifier** → **SveltosCluster/CAPI Cluster labels** (dynamic classification)
 7. **RoleRequest** → **RBAC Resources** (multi-tenancy)
 
-For additional help, consult the [Sveltos documentation](https://projectsveltos.github.io/sveltos/) or reach out on the [Sveltos Slack channel](https://join.slack.com/t/projectsveltos/shared_invite/).
+For additional help, consult the [Sveltos documentation](https://docs.projectsveltos.io/) or reach out on the [Sveltos Slack channel](https://join.slack.com/t/projectsveltos/shared_invite/).
