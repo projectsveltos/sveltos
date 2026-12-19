@@ -33,7 +33,7 @@ authors:
 
 [:star: Star us on GitHub](https://github.com/projectsveltos/addon-controller){:target="_blank" .md-button .md-button--primary}
 [:rocket: Quick Start](./getting_started/install/quick_start.md){.md-button}
-[:globe_with_meridians: Website](https://website.projectsveltos.io/){:target="_blank" .md-button}
+[:globe_with_meridians: Website](https://projectsveltos.io/){:target="_blank" .md-button}
 
 ## What is Sveltos?
 
@@ -99,7 +99,7 @@ See our [adopters list](https://github.com/projectsveltos/adopters/blob/main/ADO
 
 ## Enterprise Offering
 
-Need SLAs, professional services, or custom features? See our [Enterprise Offering](https://website.projectsveltos.io/pricing/).
+Need SLAs, professional services, or custom features? See our [Enterprise Offering](https://projectsveltos.io/pricing/).
 
 ## 😻 Contributing to projectsveltos
 

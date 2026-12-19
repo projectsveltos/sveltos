@@ -31,7 +31,7 @@ References:
 ## Prerequisites
 
 - Sveltos (Event Framework) installed in the management cluster.
-- The management cluster labeled so Sveltos can target it, for example: `cluster-api: enabled`. See [Register management cluster](https://projectsveltos.github.io/sveltos/main/register/register-cluster/#register-management-cluster) for label-based management.
+- The management cluster labeled so Sveltos can target it, for example: `cluster-api: enabled`. See [Register management cluster](https://docs.projectsveltos.io/main/register/register-cluster/#register-management-cluster) for label-based management.
 - Cluster API `Cluster` resources labeled to declare the intended ClusterProfile (SIG Multi-Cluster): `clusterprofile-name` (required) and optionally:
   - `clusterprofile-namespace`
   - `clusterset.k8s.io`

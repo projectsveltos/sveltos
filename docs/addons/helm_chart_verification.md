@@ -21,7 +21,7 @@ Before deploying a Helm chart, Sveltos can verify that it was signed by a truste
 | OCI registry (`oci://`) | Cosign signature verification |
 | HTTP repository (`https://`) | Helm GPG provenance (`.prov`) verification |
 
-If verification fails the chart is not deployed and the failure reason is recorded on the [`ClusterSummary`](https://projectsveltos.io/main/internals/cr-ownership/#clusterprofileprofile-clustersummary) status. Charts without a verification field deploy as before.
+If verification fails the chart is not deployed and the failure reason is recorded on the [`ClusterSummary`](https://docs.projectsveltos.io/main/internals/cr-ownership/#clusterprofileprofile-clustersummary) status. Charts without a verification field deploy as before.
 
 ---
 
