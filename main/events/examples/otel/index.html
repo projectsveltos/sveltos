@@ -128,9 +128,9 @@
 
     <span>You're viewing the main documentation.</span>
 
-    <a class="btn btn-primary" href="https://projectsveltos.github.io/sveltos/latest/">View Latest Version</a>
+    <a class="btn btn-primary" href="https://docs.projectsveltos.io/latest/">View Latest Version</a>
 
-    <a class="btn btn-secondary" href="https://projectsveltos.github.io/sveltos/main/archive/">All Versions</a>
+    <a class="btn btn-secondary" href="https://docs.projectsveltos.io/main/archive/">All Versions</a>
   </div>
 
             </div>
@@ -4968,7 +4968,7 @@
 <h2 id="scenario">Scenario</h2>
 <p>An <code>EventSource</code> is configured to detect namespaces within different Sveltos <strong>managed</strong> clusters that do <strong>not</strong> have the <code>otel-exempt: true</code> label set and whose names are <strong>not</strong> present in a predefined <code>ignore_list = {"kube-system", "another", "more", "etc"}</code>. When such a namespace is detected, Sveltos triggers an Event. The <code>EventTrigger</code> creates a <code>ConfigMap</code> containing the necessary OTEL configuration details within the <code>projectsveltos</code> namespace of the <strong>management</strong> cluster. This approach automates the setup of OTEL for relevant namespaces. Let's dive into the details.</p>
 <h3 id="eventsource">EventSource</h3>
-<p>To define the logic based on the use case, we used Lua. This is how the <code>EventSource</code> resource looks. More information about Lua can be found <a href="https://projectsveltos.github.io/sveltos/main/template/lua/">here</a>.</p>
+<p>To define the logic based on the use case, we used Lua. This is how the <code>EventSource</code> resource looks. More information about Lua can be found <a href="https://docs.projectsveltos.io/main/template/lua/">here</a>.</p>
 <div class="admonition example">
 <p class="admonition-title">EventSource namespace-watcher</p>
 <div class="language-yaml highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lib.projectsveltos.io/v1beta1</span>
