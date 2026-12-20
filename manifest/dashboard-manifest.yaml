@@ -167,7 +167,7 @@ spec:
                       valueFrom:
                         resourceFieldRef:
                             resource: limits.memory
-                  image: projectsveltos/ui-backend:main
+                  image: projectsveltos/ui-backend:v1.19.0
                   livenessProbe:
                     failureThreshold: 3
                     httpGet:
@@ -325,8 +325,8 @@ spec:
             containers:
                 - env:
                     - name: VITE_APP_VERSION
-                      value: main
-                  image: docker.io/projectsveltos/dashboard:main
+                      value: v1.19.0
+                  image: docker.io/projectsveltos/dashboard:v1.19.0
                   name: dashboard
                   ports:
                     - containerPort: 5173
@@ -352,7 +352,7 @@ spec:
                     - sh
                     - -c
                     - cp -R /app/dist/. /work/
-                  image: docker.io/projectsveltos/dashboard:main
+                  image: docker.io/projectsveltos/dashboard:v1.19.0
                   name: copy-dist
                   securityContext:
                     allowPrivilegeEscalation: false

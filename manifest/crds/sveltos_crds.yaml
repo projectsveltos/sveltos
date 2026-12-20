@@ -5654,6 +5654,18 @@ spec:
                   on the SveltosCluster still existing.
                   If not specified, the finalizer is removed immediately.
                 type: string
+              connectionCheckInterval:
+                description: |-
+                  ConnectionCheckInterval is how often Sveltos verifies the connection to the cluster.
+                  A cluster is declared down after ConsecutiveFailureThreshold consecutive failed checks, so
+                  the time needed to detect a cluster is down is about ConnectionCheckInterval multiplied by
+                  ConsecutiveFailureThreshold.
+                  If not specified, the connection is verified every minute.
+                  Minimum value is 5 seconds.
+                type: string
+                x-kubernetes-validations:
+                - message: connectionCheckInterval must be at least 5s
+                  rule: duration(self) >= duration('5s')
               consecutiveFailureThreshold:
                 default: 3
                 description: |-
