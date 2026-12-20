@@ -5534,6 +5534,18 @@ spec:
                                     on the SveltosCluster still existing.
                                     If not specified, the finalizer is removed immediately.
                                 type: string
+                            connectionCheckInterval:
+                                description: |-
+                                    ConnectionCheckInterval is how often Sveltos verifies the connection to the cluster.
+                                    A cluster is declared down after ConsecutiveFailureThreshold consecutive failed checks, so
+                                    the time needed to detect a cluster is down is about ConnectionCheckInterval multiplied by
+                                    ConsecutiveFailureThreshold.
+                                    If not specified, the connection is verified every minute.
+                                    Minimum value is 5 seconds.
+                                type: string
+                                x-kubernetes-validations:
+                                    - message: connectionCheckInterval must be at least 5s
+                                      rule: duration(self) >= duration('5s')
                             consecutiveFailureThreshold:
                                 default: 3
                                 description: |-
@@ -19326,7 +19338,7 @@ spec:
                     - --shard-key=
                     - --capi-onboard-annotation=
                     - --v=5
-                    - --version=main
+                    - --version=v1.19.0
                     - --agent-in-mgmt-cluster=false
                   command:
                     - /manager
@@ -19343,7 +19355,7 @@ spec:
                       valueFrom:
                         fieldRef:
                             fieldPath: metadata.namespace
-                  image: docker.io/projectsveltos/addon-controller:main
+                  image: docker.io/projectsveltos/addon-controller:v1.19.0
                   imagePullPolicy: IfNotPresent
                   livenessProbe:
                     failureThreshold: 3
@@ -19402,7 +19414,7 @@ spec:
                             fieldPath: metadata.namespace
                     - name: IS_INITIALIZATION
                       value: "true"
-                  image: docker.io/projectsveltos/addon-controller:main
+                  image: docker.io/projectsveltos/addon-controller:v1.19.0
                   imagePullPolicy: IfNotPresent
                   name: initialization
                   securityContext:
@@ -19642,7 +19654,7 @@ spec:
                       valueFrom:
                         fieldRef:
                             fieldPath: metadata.namespace
-                  image: docker.io/projectsveltos/access-manager:main
+                  image: docker.io/projectsveltos/access-manager:v1.19.0
                   livenessProbe:
                     failureThreshold: 3
                     httpGet:
@@ -19909,7 +19921,7 @@ spec:
                       valueFrom:
                         fieldRef:
                             fieldPath: metadata.namespace
-                  image: docker.io/projectsveltos/sveltoscluster-manager:v1.18.0
+                  image: docker.io/projectsveltos/sveltoscluster-manager:v1.19.0
                   livenessProbe:
                     failureThreshold: 3
                     httpGet:
@@ -20166,7 +20178,7 @@ spec:
                     - --shard-key=
                     - --capi-onboard-annotation=
                     - --v=5
-                    - --version=main
+                    - --version=v1.19.0
                     - --agent-in-mgmt-cluster=false
                   command:
                     - /manager
@@ -20183,7 +20195,7 @@ spec:
                       valueFrom:
                         fieldRef:
                             fieldPath: metadata.namespace
-                  image: docker.io/projectsveltos/healthcheck-manager:main
+                  image: docker.io/projectsveltos/healthcheck-manager:v1.19.0
                   livenessProbe:
                     failureThreshold: 3
                     httpGet:
@@ -23231,7 +23243,7 @@ spec:
                     - --shard-key=
                     - --capi-onboard-annotation=
                     - --v=5
-                    - --version=main
+                    - --version=v1.19.0
                     - --agent-in-mgmt-cluster=false
                   command:
                     - /manager
@@ -23248,7 +23260,7 @@ spec:
                       valueFrom:
                         fieldRef:
                             fieldPath: metadata.namespace
-                  image: docker.io/projectsveltos/event-manager:main
+                  image: docker.io/projectsveltos/event-manager:v1.19.0
                   livenessProbe:
                     failureThreshold: 3
                     httpGet:
@@ -23578,7 +23590,7 @@ spec:
                     - --shard-key=
                     - --capi-onboard-annotation=
                     - --v=5
-                    - --version=main
+                    - --version=v1.19.0
                     - --registry=
                     - --agent-in-mgmt-cluster=false
                   command:
@@ -23596,7 +23608,7 @@ spec:
                       valueFrom:
                         fieldRef:
                             fieldPath: metadata.namespace
-                  image: docker.io/projectsveltos/classifier:main
+                  image: docker.io/projectsveltos/classifier:v1.19.0
                   imagePullPolicy: IfNotPresent
                   livenessProbe:
                     failureThreshold: 3
@@ -23644,7 +23656,7 @@ spec:
                             fieldPath: metadata.namespace
                     - name: IS_INITIALIZATION
                       value: "true"
-                  image: docker.io/projectsveltos/classifier:main
+                  image: docker.io/projectsveltos/classifier:v1.19.0
                   imagePullPolicy: IfNotPresent
                   name: migrate
                   resources:
@@ -23851,7 +23863,7 @@ spec:
                       valueFrom:
                         fieldRef:
                             fieldPath: metadata.namespace
-                  image: docker.io/projectsveltos/shard-controller:main
+                  image: docker.io/projectsveltos/shard-controller:v1.19.0
                   livenessProbe:
                     failureThreshold: 3
                     httpGet:
@@ -23940,7 +23952,7 @@ spec:
                       valueFrom:
                         fieldRef:
                             fieldPath: metadata.namespace
-                  image: docker.io/projectsveltos/register-mgmt-cluster:v1.18.0
+                  image: docker.io/projectsveltos/register-mgmt-cluster:v1.19.0
                   imagePullPolicy: IfNotPresent
                   name: register-mgmt-cluster
                   resources:
@@ -24075,7 +24087,7 @@ spec:
                       valueFrom:
                         fieldRef:
                             fieldPath: metadata.namespace
-                  image: docker.io/projectsveltos/techsupport:main
+                  image: docker.io/projectsveltos/techsupport:v1.19.0
                   livenessProbe:
                     httpGet:
                         path: /healthz
@@ -24188,7 +24200,7 @@ spec:
                       valueFrom:
                         fieldRef:
                             fieldPath: metadata.namespace
-                  image: docker.io/projectsveltos/mcp-server:main
+                  image: docker.io/projectsveltos/mcp-server:v1.19.0
                   imagePullPolicy: IfNotPresent
                   livenessProbe:
                     failureThreshold: 3
