@@ -326,7 +326,7 @@ spec:
                 - env:
                     - name: VITE_APP_VERSION
                       value: v1.19.0
-                  image: docker.io/projectsveltos/dashboard:v1.19.0
+                  image: docker.io/projectsveltos/dashboard:v1.19.1
                   name: dashboard
                   ports:
                     - containerPort: 5173
@@ -352,7 +352,7 @@ spec:
                     - sh
                     - -c
                     - cp -R /app/dist/. /work/
-                  image: docker.io/projectsveltos/dashboard:v1.19.0
+                  image: docker.io/projectsveltos/dashboard:v1.19.1
                   name: copy-dist
                   securityContext:
                     allowPrivilegeEscalation: false

@@ -144,6 +144,37 @@ Without the argument the `Authorization` header is ignored and nothing changes.
 | `--oidc-proxy-ca-file` | | PEM CA bundle used to verify the proxy certificate. If empty, the system trust store is used. |
 | `--oidc-proxy-api-server-host` | | Host header sent to the proxy (hostname or `hostname:port` of the API server), for load balancers that reject a foreign Host. |
 
+### Setting the Arguments with the Helm Chart
+
+With the Helm chart, pass the arguments in `mcpServer.controller.extraArgs`. Each key becomes `--<key>=<value>`:
+
+```yaml
+mcpServer:
+  controller:
+    extraArgs:
+      use-bearer-token: true
+      oidc-proxy-host: https://kube-oidc-proxy.example.com:443
+      oidc-proxy-ca-file: /etc/oidc-proxy/ca.crt
+      oidc-proxy-api-server-host: kubernetes.default.svc
+    extraVolumes:
+      - name: oidc-proxy-ca
+        mountPath: /etc/oidc-proxy
+        secret:
+          secretName: oidc-proxy-ca
+```
+
+Only `use-bearer-token` is needed for ServiceAccount tokens. The `oidc-proxy-*` keys are for OIDC tokens sent through an authenticating proxy.
+
+`oidc-proxy-ca-file` is a path inside the container. Create the Secret with the CA bundle in the namespace Sveltos is installed in and mount it with `extraVolumes`. Every entry needs a `mountPath` and either a `secret` or a `configMap` source.
+
+Add these values to your values file and upgrade the release:
+
+```bash
+helm upgrade projectsveltos projectsveltos/projectsveltos -n projectsveltos -f values.yaml
+```
+
+When Sveltos is deployed from the manifest, add the same arguments to the _mcp-server_ Deployment instead.
+
 When `--use-bearer-token` is set:
 
 - A request without a token, or with a token the API server does not accept, gets `401`. The token is validated with a `SelfSubjectReview`, which needs Kubernetes 1.28 or later.

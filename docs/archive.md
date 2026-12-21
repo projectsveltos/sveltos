@@ -15,6 +15,7 @@ authors:
 
 ## Previous Versions
 
+- [Version v1.19.0](https://docs.projectsveltos.io/v1.19.0/)
 - [Version v1.18.0](https://docs.projectsveltos.io/v1.18.0/)
 - [Version v1.17.0](https://docs.projectsveltos.io/v1.17.0/)
 - [Version v1.16.0](https://docs.projectsveltos.io/v1.16.0/)
