@@ -3294,6 +3294,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#how-quickly-a-cluster-is-declared-down" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        How Quickly a Cluster Is Declared Down
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#summary" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5095,6 +5106,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#how-quickly-a-cluster-is-declared-down" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        How Quickly a Cluster Is Declared Down
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#summary" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5137,7 +5159,7 @@ This enables automated deployments and failover across healthy clusters in your 
 <li>Failover: If a selected cluster becomes unavailable, Sveltos automatically picks another healthy one from the matching pool to maintain the desired number of active clusters (up to the maxReplicas limit).</li>
 </ol>
 <h3 id="referencing-clustersetset-in-a-clusterprofileprofile">Referencing ClusterSet/Set in a ClusterProfile/Profile</h3>
-<p>A ClusterProfile or Profile can reference a ClusterSet or Set by specifying its name. The add-ons defined in the profile will only be deployed to the currently selected clusters within the referenced set.</p>
+<p>A ClusterProfile or Profile can reference a ClusterSet or Set by specifying its name in the <strong>spec.setRefs</strong> field (see <a href="../../addons/clusterprofile/#specsetrefs">ClusterProfile</a> and <a href="../../addons/profile/#specsetrefs">Profile</a>): a ClusterProfile references ClusterSets, a Profile references Sets. The add-ons defined in the profile will only be deployed to the currently selected clusters within the referenced set.</p>
 <p>The add-ons defined in the ClusterProfile/Profile will be deployed only to the currently selected clusters within the referenced ClusterSet/Set.
 This enables dynamic deployment management based on the available and healthy clusters in the set.</p>
 <p>This feature is particularly useful for scenarios where you want to implement active/passive failover: create a ClusterSet/Set with maxReplicas: 1 and have it match two clusters in the clusterSelector.
@@ -5322,6 +5344,54 @@ This ensures only one cluster is active at a time. If the active cluster goes do
 </span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>│ civo/cluster1 │ ClusterProfile/kyverno │ HelmChart │ kyverno   │ kyverno-latest │ 3.0.1   │ 2024-03-13T09:27:46Z │
 </span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>└───────────────┴────────────────────────┴───────────┴───────────┴────────────────┴─────────┴──────────────────────┘
 </span></code></pre></div>
+<h2 id="how-quickly-a-cluster-is-declared-down">How Quickly a Cluster Is Declared Down</h2>
+<p>A ClusterSet or Set only selects clusters whose connection from the management cluster is healthy. Sveltos verifies the connection to every SveltosCluster periodically. A cluster is declared down, and the ClusterSet selects another one, after <strong>consecutiveFailureThreshold</strong> consecutive failed checks:</p>
+<p><strong>time to detect a failure = connectionCheckInterval x consecutiveFailureThreshold</strong></p>
+<p>Both are fields of the SveltosCluster spec (see also <a href="../../register/readiness_liveness_checks/">Readiness and Liveness Cluster Checks</a>).</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>spec.connectionCheckInterval</code></td>
+<td><code>1m</code></td>
+<td>How often Sveltos verifies the connection to the cluster. The minimum value is <code>5s</code>.</td>
+</tr>
+<tr>
+<td><code>spec.consecutiveFailureThreshold</code></td>
+<td><code>3</code></td>
+<td>Number of consecutive failed checks before the connection is reported as down in <code>status.connectionStatus</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>With the defaults, an unreachable cluster is declared down after about three minutes. To fail over faster, lower the interval and the threshold on the clusters of the set. For instance, a check every 5 seconds with a threshold of 2 detects a failure in about 10 seconds:</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lib.projectsveltos.io/v1beta1</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SveltosCluster</span>
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="nt">metadata</span><span class="p">:</span>
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cluster1</span>
+</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">civo</span>
+</span><span id="__span-10-6"><a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="w">  </span><span class="nt">labels</span><span class="p">:</span>
+</span><span id="__span-10-7"><a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="w">    </span><span class="nt">env</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">prod</span>
+</span><span id="__span-10-8"><a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="nt">spec</span><span class="p">:</span>
+</span><span id="__span-10-9"><a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="w">  </span><span class="nt">connectionCheckInterval</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5s</span>
+</span><span id="__span-10-10"><a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="w">  </span><span class="nt">consecutiveFailureThreshold</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
+</span></code></pre></div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>A shorter interval means more requests to the managed cluster API server, and a lower threshold makes a short network glitch enough to trigger a failover. Choose values that fit how quickly you need to react and how stable the connection to your clusters is.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>When a cluster is declared down, <code>status.connectionStatus</code> is set to <code>Down</code>. <code>status.ready</code> is not changed.
+A cluster whose connection is down is not selected by a ClusterSet or Set.
+A ClusterProfile or Profile that selects clusters by label keeps matching it, so the add-ons already deployed there are not removed.
+A ClusterProfile or Profile that references the set follows the set: its add-ons are deployed to the newly selected cluster, and removed from the cluster that is not selected anymore once Sveltos can reach it again.</p>
+</div>
 <h2 id="summary">Summary</h2>
 <p>ClusterSet and Set in Sveltos provide a powerful mechanism for managing cluster deployments and enabling automated failover for high availability in your applications.</p>
 
