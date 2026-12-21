@@ -13,6 +13,8 @@ authors:
 
 When a cluster is registered with Sveltos, Sveltos attempts to connect to its `API server`. A successful connection results in the cluster's status being set to a `Ready` state. This status is a prerequisite for Sveltos to deploy add-ons and applications to clusters.
 
+Sveltos also keeps verifying that the API server stays reachable: the `connectionCheckInterval` and `consecutiveFailureThreshold` fields of the SveltosCluster set how often the connection is verified and how many consecutive failures declare the cluster down. A [ClusterSet or Set](../features/set.md#how-quickly-a-cluster-is-declared-down) uses them to fail over to another cluster.
+
 !!! note
     [Lua](https://www.lua.org/) and [CEL](https://cel.dev/) languages can be used as a way to express logic. CEL rules are compiled the first time they are processed, so CEL performs significantly better than Lua.
 

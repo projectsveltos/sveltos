@@ -43,6 +43,19 @@ clusterSelector:
   - {key: env, operator: In, values: [staging, production]}
 ```
 
+### Spec.SetRefs
+
+*setRefs* field is a list of [ClusterSet](../features/set.md) names. A ClusterSet selects, among the clusters matching its own selector, up to __maxReplicas__ healthy ones, and replaces a selected cluster with another healthy one when it becomes unavailable.
+
+The clusters currently selected by the referenced ClusterSets are added to the ones matching the clusterSelector. This is how a ClusterProfile can be used for cluster failover: the add-ons are deployed only to the selected cluster and follow the selection when it changes.
+
+```yaml
+setRefs:
+- prod
+```
+
+See [Dynamic Cluster Management and Failover](../features/set.md) for a complete example and for how quickly an unreachable cluster is replaced.
+
 ### Spec.HelmCharts
 
 *helmCharts* field consists of a list of helm charts to be deployed to the clusters matching clusterSelector;
