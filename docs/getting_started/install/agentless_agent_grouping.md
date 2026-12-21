@@ -68,7 +68,7 @@ Add the flag to the arguments of the two Deployments. With Kustomize, for instan
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-- https://github.com/projectsveltos/sveltos.git//kustomize/overlays/agentless-mode?timeout=120&ref=v1.18.0
+- https://github.com/projectsveltos/sveltos.git//kustomize/overlays/agentless-mode?timeout=120&ref=v1.19.0
 patches:
 - target:
     kind: Deployment
