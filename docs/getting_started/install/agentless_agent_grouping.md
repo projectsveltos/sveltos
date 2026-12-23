@@ -21,16 +21,16 @@ In agentless mode (`agent.managementCluster=true`, also called Centralized Agent
 With a handful of clusters that is fine. With hundreds of clusters, the number of Deployments and pods in the management cluster grows with the fleet. **Agent Grouping** lets one `sveltos-agent` and one `drift-detection-manager` serve several clusters, so the number of instances is the number of clusters divided by the group size, rounded up.
 
 !!! warning
-    Agent Grouping requires a valid Sveltos Enterprise or Enterprise Plus license granting the `AgentGrouping` feature. The license is verified by `sveltos-agent` and `drift-detection-manager` themselves: without it, a grouped instance does not serve any cluster. A license created or fixed after the instance started is picked up without restarting it. Contact `support@projectsveltos.io` to explore license options.
+    Agent Grouping requires a valid Sveltos Enterprise or Enterprise Plus license granting the `AgentGrouping` feature. A license created or fixed after the instance started is picked up without a restart. Contact `support@projectsveltos.io` to explore license options.
 
 ## Enabling Agent Grouping
 
-Agent Grouping is controlled by the `--agent-clusters-per-instance` flag. It is only meaningful in agentless mode (`--agent-in-mgmt-cluster=true`) and has the same meaning on the two components that start the agents:
+The `--agent-clusters-per-instance` flag controls Agent Grouping. It only applies in [agentless mode](./install.md#mode-2-centralized-agent-mode) (`--agent-in-mgmt-cluster=true`). It means the same thing on both components that start the agents.
 
-- the `classifier` (`classifier-manager` Deployment) starts `sveltos-agent`;
-- the `addon-controller` starts `drift-detection-manager`.
+- the `classifier` (`classifier-manager` Deployment) starts the `sveltos-agent`;
+- the `addon-controller` starts the `drift-detection-manager`.
 
-The value is the maximum number of clusters one instance serves. The default is `1`: one instance per cluster, which is the behavior without grouping. A value of `2` or more enables grouping. Set the flag on both components to group both agents, or on one of them to group only that agent.
+The value is the maximum number of clusters one instance serves. The default is `1`, so there is one instance per cluster when grouping is off. A value of `2` or more enables grouping. Set the flag on both components to group both agents, or on one of them to group only that agent.
 
 ### Helm
 
@@ -90,9 +90,9 @@ On a running installation, the same JSON patch can be applied with `kubectl patc
 
 ## How Clusters Are Grouped
 
-- **Only clusters of the same namespace share an instance.** An instance serves one namespace only. Clusters in different namespaces always get different instances. For `drift-detection-manager`, clusters of different [shards](../../scalability/horizontal_scaling_sharding.md) are not mixed either.
+- **Only clusters of the same namespace share an instance.** An instance serves one namespace only. Clusters in different namespaces always get separate instances. For `drift-detection-manager`, clusters of different [shards](../../scalability/horizontal_scaling_sharding.md) are not mixed either.
 - **Placement is first fit.** A new cluster is placed in the lowest-numbered group that still has room. When every group is full, a new group is created.
-- **Clusters stay where they are.** A cluster is never moved from one group to another, so lowering `--agent-clusters-per-instance` does not rebalance existing groups. Only new clusters follow the new value.
+- **Clusters stay where they are.** A cluster never moves between groups. Lowering `--agent-clusters-per-instance` does not rebalance existing groups. Only new clusters follow the new value.
 - **A group disappears with its last cluster.** When the last cluster of a group is removed, the Deployment of the group is deleted.
 
 Each group is made of two objects in the `projectsveltos` namespace: a Deployment, and a ConfigMap with the **same name** listing the clusters the Deployment serves. The name is the component name, a hash of the namespace the clusters are in, and the index of the group.
