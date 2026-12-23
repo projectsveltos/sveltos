@@ -5131,15 +5131,15 @@
 <p>With a handful of clusters that is fine. With hundreds of clusters, the number of Deployments and pods in the management cluster grows with the fleet. <strong>Agent Grouping</strong> lets one <code>sveltos-agent</code> and one <code>drift-detection-manager</code> serve several clusters, so the number of instances is the number of clusters divided by the group size, rounded up.</p>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
-<p>Agent Grouping requires a valid Sveltos Enterprise or Enterprise Plus license granting the <code>AgentGrouping</code> feature. The license is verified by <code>sveltos-agent</code> and <code>drift-detection-manager</code> themselves: without it, a grouped instance does not serve any cluster. A license created or fixed after the instance started is picked up without restarting it. Contact <code>support@projectsveltos.io</code> to explore license options.</p>
+<p>Agent Grouping requires a valid Sveltos Enterprise or Enterprise Plus license granting the <code>AgentGrouping</code> feature. A license created or fixed after the instance started is picked up without a restart. Contact <code>support@projectsveltos.io</code> to explore license options.</p>
 </div>
 <h2 id="enabling-agent-grouping">Enabling Agent Grouping</h2>
-<p>Agent Grouping is controlled by the <code>--agent-clusters-per-instance</code> flag. It is only meaningful in agentless mode (<code>--agent-in-mgmt-cluster=true</code>) and has the same meaning on the two components that start the agents:</p>
+<p>The <code>--agent-clusters-per-instance</code> flag controls Agent Grouping. It only applies in <a href=".././install/#mode-2-centralized-agent-mode">agentless mode</a> (<code>--agent-in-mgmt-cluster=true</code>). It means the same thing on both components that start the agents.</p>
 <ul>
-<li>the <code>classifier</code> (<code>classifier-manager</code> Deployment) starts <code>sveltos-agent</code>;</li>
-<li>the <code>addon-controller</code> starts <code>drift-detection-manager</code>.</li>
+<li>the <code>classifier</code> (<code>classifier-manager</code> Deployment) starts the <code>sveltos-agent</code>;</li>
+<li>the <code>addon-controller</code> starts the <code>drift-detection-manager</code>.</li>
 </ul>
-<p>The value is the maximum number of clusters one instance serves. The default is <code>1</code>: one instance per cluster, which is the behavior without grouping. A value of <code>2</code> or more enables grouping. Set the flag on both components to group both agents, or on one of them to group only that agent.</p>
+<p>The value is the maximum number of clusters one instance serves. The default is <code>1</code>, so there is one instance per cluster when grouping is off. A value of <code>2</code> or more enables grouping. Set the flag on both components to group both agents, or on one of them to group only that agent.</p>
 <h3 id="helm">Helm</h3>
 <div class="language-sh highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>$<span class="w"> </span>helm<span class="w"> </span>install<span class="w"> </span>projectsveltos<span class="w"> </span>projectsveltos/projectsveltos<span class="w"> </span>-n<span class="w"> </span>projectsveltos<span class="w"> </span>--create-namespace<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">    </span>--set<span class="w"> </span>agent.managementCluster<span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
@@ -5185,9 +5185,9 @@
 <p>On a running installation, the same JSON patch can be applied with <code>kubectl patch deployment &lt;name&gt; -n projectsveltos --type json -p '[...]'</code>. Both Deployments restart. Instances that are already running are not moved by the restart: see <a href="#turning-grouping-on-and-off">Turning Grouping On and Off</a>.</p>
 <h2 id="how-clusters-are-grouped">How Clusters Are Grouped</h2>
 <ul>
-<li><strong>Only clusters of the same namespace share an instance.</strong> An instance serves one namespace only. Clusters in different namespaces always get different instances. For <code>drift-detection-manager</code>, clusters of different <a href="../../../scalability/horizontal_scaling_sharding/">shards</a> are not mixed either.</li>
+<li><strong>Only clusters of the same namespace share an instance.</strong> An instance serves one namespace only. Clusters in different namespaces always get separate instances. For <code>drift-detection-manager</code>, clusters of different <a href="../../../scalability/horizontal_scaling_sharding/">shards</a> are not mixed either.</li>
 <li><strong>Placement is first fit.</strong> A new cluster is placed in the lowest-numbered group that still has room. When every group is full, a new group is created.</li>
-<li><strong>Clusters stay where they are.</strong> A cluster is never moved from one group to another, so lowering <code>--agent-clusters-per-instance</code> does not rebalance existing groups. Only new clusters follow the new value.</li>
+<li><strong>Clusters stay where they are.</strong> A cluster never moves between groups. Lowering <code>--agent-clusters-per-instance</code> does not rebalance existing groups. Only new clusters follow the new value.</li>
 <li><strong>A group disappears with its last cluster.</strong> When the last cluster of a group is removed, the Deployment of the group is deleted.</li>
 </ul>
 <p>Each group is made of two objects in the <code>projectsveltos</code> namespace: a Deployment, and a ConfigMap with the <strong>same name</strong> listing the clusters the Deployment serves. The name is the component name, a hash of the namespace the clusters are in, and the index of the group.</p>
