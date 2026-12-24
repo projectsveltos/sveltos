@@ -46,3 +46,19 @@ jobs:
         else
           echo "No release versions to hide. Exit"
         fi
+    - name: Noindex Older Releases
+      run: |
+        # Older versions repeat the same pages. Keep them out of search results so
+        # only main and latest are indexed.
+        git fetch origin gh-pages
+        git worktree add --detach ../gh-pages-site origin/gh-pages
+        .github/scripts/noindex-old-versions.sh ../gh-pages-site
+
+        cd ../gh-pages-site
+        if [ -z "$(git status --porcelain)" ]; then
+          echo "No page to update. Exit"
+          exit 0
+        fi
+        git add -A
+        git commit -m "Noindex older documentation versions"
+        git push origin HEAD:gh-pages
