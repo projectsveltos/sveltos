@@ -3294,6 +3294,45 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#selection-policy-pack-and-spread" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Selection Policy: Pack and Spread
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Selection Policy: Pack and Spread">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#spread-example" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Spread Example
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#how-spread-assigns-clusters" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        How Spread Assigns Clusters
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#how-quickly-a-cluster-is-declared-down" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5106,6 +5145,45 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#selection-policy-pack-and-spread" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Selection Policy: Pack and Spread
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Selection Policy: Pack and Spread">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#spread-example" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Spread Example
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#how-spread-assigns-clusters" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        How Spread Assigns Clusters
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#how-quickly-a-cluster-is-declared-down" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5157,6 +5235,7 @@ This enables automated deployments and failover across healthy clusters in your 
 <li>Selection: Choose clusters using a defined clusterSelector (e.g., label matching).</li>
 <li>Capping: Limit the number of selected clusters with maxReplicas.</li>
 <li>Failover: If a selected cluster becomes unavailable, Sveltos automatically picks another healthy one from the matching pool to maintain the desired number of active clusters (up to the maxReplicas limit).</li>
+<li>Selection policy: Choose whether all the ClusterProfiles/Profiles referencing the set share the same clusters (<strong>Pack</strong>, the default) or each one gets its own clusters out of the pool, spreading the load evenly (<strong>Spread</strong>). See <a href="#selection-policy-pack-and-spread">Selection Policy</a>.</li>
 </ol>
 <h3 id="referencing-clustersetset-in-a-clusterprofileprofile">Referencing ClusterSet/Set in a ClusterProfile/Profile</h3>
 <p>A ClusterProfile or Profile can reference a ClusterSet or Set by specifying its name in the <strong>spec.setRefs</strong> field (see <a href="../../addons/clusterprofile/#specsetrefs">ClusterProfile</a> and <a href="../../addons/profile/#specsetrefs">Profile</a>): a ClusterProfile references ClusterSets, a Profile references Sets. The add-ons defined in the profile will only be deployed to the currently selected clusters within the referenced set.</p>
@@ -5344,6 +5423,99 @@ This ensures only one cluster is active at a time. If the active cluster goes do
 </span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>│ civo/cluster1 │ ClusterProfile/kyverno │ HelmChart │ kyverno   │ kyverno-latest │ 3.0.1   │ 2024-03-13T09:27:46Z │
 </span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>└───────────────┴────────────────────────┴───────────┴───────────┴────────────────┴─────────┴──────────────────────┘
 </span></code></pre></div>
+<h2 id="selection-policy-pack-and-spread">Selection Policy: Pack and Spread</h2>
+<p>The <strong>spec.selectionPolicy</strong> field controls how the clusters of the set are handed out to the ClusterProfiles/Profiles referencing it.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><code>spec.selectionPolicy</code> and the <strong>Spread</strong> policy are available from Sveltos version <strong>1.20.0</strong>. Earlier versions only have the behavior of the <strong>Pack</strong> policy.</p>
+</div>
+<table>
+<thead>
+<tr>
+<th>Policy</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Pack</code> (default)</td>
+<td>The set selects <strong>maxReplicas</strong> clusters once, in <code>status.selectedClusterRefs</code>. Every ClusterProfile/Profile referencing the set is deployed to those same clusters.</td>
+</tr>
+<tr>
+<td><code>Spread</code></td>
+<td>Every ClusterProfile/Profile referencing the set gets its own <strong>maxReplicas</strong> clusters out of the healthy ones, in <code>status.consumerAssignments</code>. The least loaded clusters are chosen first, so the profiles end up evenly distributed. <code>status.selectedClusterRefs</code> is empty.</td>
+</tr>
+</tbody>
+</table>
+<p>Use <strong>Pack</strong> for active/passive failover, as in the example above: all the add-ons follow the same active cluster.
+Use <strong>Spread</strong> to distribute workloads over a pool of clusters: for instance 100 tenants, each deployed to one of 10 clusters, or each deployed to two of them for redundancy.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><strong>selectionPolicy</strong> is immutable: it can not be changed once the ClusterSet/Set is created. To switch policy, create a new ClusterSet/Set and point the ClusterProfiles/Profiles to it.</p>
+</div>
+<h3 id="spread-example">Spread Example</h3>
+<p>A ClusterSet named <strong>workers</strong> matches three clusters. With <code>maxReplicas: 1</code> each ClusterProfile referencing it is deployed to exactly one cluster.</p>
+<div class="admonition example">
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nn">---</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lib.projectsveltos.io/v1beta1</span>
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ClusterSet</span>
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="nt">metadata</span><span class="p">:</span>
+</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">workers</span>
+</span><span id="__span-10-6"><a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="nt">spec</span><span class="p">:</span>
+</span><span id="__span-10-7"><a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="w">  </span><span class="nt">clusterSelector</span><span class="p">:</span>
+</span><span id="__span-10-8"><a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="w">    </span><span class="nt">matchLabels</span><span class="p">:</span>
+</span><span id="__span-10-9"><a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="w">      </span><span class="nt">env</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">prod</span>
+</span><span id="__span-10-10"><a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="w">  </span><span class="nt">maxReplicas</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+</span><span id="__span-10-11"><a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="w">  </span><span class="nt">selectionPolicy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Spread</span>
+</span></code></pre></div>
+</div>
+<p>Three ClusterProfiles, <strong>tenant-a</strong>, <strong>tenant-b</strong> and <strong>tenant-c</strong>, reference the set with <code>setRefs: [workers]</code>.
+Sveltos assigns each of them a different cluster. The ClusterSet records the assignments in its status.</p>
+<div class="admonition example">
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="nt">status</span><span class="p">:</span>
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="w">  </span><span class="nt">consumerAssignments</span><span class="p">:</span>
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ClusterProfile</span>
+</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tenant-a</span>
+</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="w">    </span><span class="nt">clusterRefs</span><span class="p">:</span>
+</span><span id="__span-11-6"><a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lib.projectsveltos.io/v1beta1</span>
+</span><span id="__span-11-7"><a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="w">      </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SveltosCluster</span>
+</span><span id="__span-11-8"><a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="w">      </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cluster1</span>
+</span><span id="__span-11-9"><a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="w">      </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">civo</span>
+</span><span id="__span-11-10"><a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ClusterProfile</span>
+</span><span id="__span-11-11"><a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a><span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tenant-b</span>
+</span><span id="__span-11-12"><a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a><span class="w">    </span><span class="nt">clusterRefs</span><span class="p">:</span>
+</span><span id="__span-11-13"><a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lib.projectsveltos.io/v1beta1</span>
+</span><span id="__span-11-14"><a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a><span class="w">      </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SveltosCluster</span>
+</span><span id="__span-11-15"><a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a><span class="w">      </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cluster2</span>
+</span><span id="__span-11-16"><a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a><span class="w">      </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">civo</span>
+</span><span id="__span-11-17"><a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ClusterProfile</span>
+</span><span id="__span-11-18"><a id="__codelineno-11-18" name="__codelineno-11-18" href="#__codelineno-11-18"></a><span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tenant-c</span>
+</span><span id="__span-11-19"><a id="__codelineno-11-19" name="__codelineno-11-19" href="#__codelineno-11-19"></a><span class="w">    </span><span class="nt">clusterRefs</span><span class="p">:</span>
+</span><span id="__span-11-20"><a id="__codelineno-11-20" name="__codelineno-11-20" href="#__codelineno-11-20"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lib.projectsveltos.io/v1beta1</span>
+</span><span id="__span-11-21"><a id="__codelineno-11-21" name="__codelineno-11-21" href="#__codelineno-11-21"></a><span class="w">      </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SveltosCluster</span>
+</span><span id="__span-11-22"><a id="__codelineno-11-22" name="__codelineno-11-22" href="#__codelineno-11-22"></a><span class="w">      </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cluster3</span>
+</span><span id="__span-11-23"><a id="__codelineno-11-23" name="__codelineno-11-23" href="#__codelineno-11-23"></a><span class="w">      </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">civo</span>
+</span></code></pre></div>
+</div>
+<p>Each entry of <strong>consumerAssignments</strong> identifies the consumer with <strong>kind</strong>, <strong>namespace</strong> (empty for a cluster scoped ClusterProfile) and <strong>name</strong>.
+For a Set, the consumers are Profiles and the entries have a namespace.</p>
+<h3 id="how-spread-assigns-clusters">How Spread Assigns Clusters</h3>
+<ul>
+<li><strong>Even distribution</strong>. A consumer is given the least loaded healthy clusters. When several clusters have the same load, consumers are spread over them instead of all landing on the first one.</li>
+<li><strong>New consumers</strong>. A new ClusterProfile/Profile waits a few seconds for its assignment before anything is deployed.</li>
+<li><strong>Failover</strong>. When a cluster becomes unavailable (including when its connection is declared down, see <a href="#how-quickly-a-cluster-is-declared-down">below</a>), only the consumers assigned to it get a new cluster. Assignments of the other consumers do not change. When the cluster comes back, nothing is moved back.</li>
+<li><strong>Changing maxReplicas</strong>. Increasing it adds the least loaded clusters to every consumer. Decreasing it removes the most loaded clusters first.</li>
+<li><strong>Not enough clusters</strong>. If fewer healthy clusters than <strong>maxReplicas</strong> match, a consumer gets as many as available and is topped up as soon as more become available. If none is available, the consumer has an entry with an empty <strong>clusterRefs</strong> and nothing is deployed for it.</li>
+<li><strong>Cleanup</strong>. The entry of a consumer is removed when the consumer is deleted or stops referencing the set, releasing the cluster for the others.</li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Only ClusterProfile and Profile can reference a Spread ClusterSet/Set. An EventTrigger referencing a ClusterSet with the <strong>Spread</strong> policy is not supported: the event-manager logs an error and the ClusterSet is ignored for that EventTrigger.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The assignments are stored in the ClusterSet/Set status, about 250 bytes per consumer. A single set can serve a few thousand consumers before the status approaches the etcd object size limit (about 1.5MB). If you need more, create several sets over the same clusters and distribute the consumers among them.</p>
+</div>
 <h2 id="how-quickly-a-cluster-is-declared-down">How Quickly a Cluster Is Declared Down</h2>
 <p>A ClusterSet or Set only selects clusters whose connection from the management cluster is healthy. Sveltos verifies the connection to every SveltosCluster periodically. A cluster is declared down, and the ClusterSet selects another one, after <strong>consecutiveFailureThreshold</strong> consecutive failed checks:</p>
 <p><strong>time to detect a failure = connectionCheckInterval x consecutiveFailureThreshold</strong></p>
@@ -5370,16 +5542,16 @@ This ensures only one cluster is active at a time. If the active cluster goes do
 </tbody>
 </table>
 <p>With the defaults, an unreachable cluster is declared down after about three minutes. To fail over faster, lower the interval and the threshold on the clusters of the set. For instance, a check every 5 seconds with a threshold of 2 detects a failure in about 10 seconds:</p>
-<div class="language-yaml highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lib.projectsveltos.io/v1beta1</span>
-</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SveltosCluster</span>
-</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="nt">metadata</span><span class="p">:</span>
-</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cluster1</span>
-</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">civo</span>
-</span><span id="__span-10-6"><a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="w">  </span><span class="nt">labels</span><span class="p">:</span>
-</span><span id="__span-10-7"><a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="w">    </span><span class="nt">env</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">prod</span>
-</span><span id="__span-10-8"><a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="nt">spec</span><span class="p">:</span>
-</span><span id="__span-10-9"><a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="w">  </span><span class="nt">connectionCheckInterval</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5s</span>
-</span><span id="__span-10-10"><a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="w">  </span><span class="nt">consecutiveFailureThreshold</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lib.projectsveltos.io/v1beta1</span>
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SveltosCluster</span>
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="nt">metadata</span><span class="p">:</span>
+</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cluster1</span>
+</span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">civo</span>
+</span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="w">  </span><span class="nt">labels</span><span class="p">:</span>
+</span><span id="__span-12-7"><a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="w">    </span><span class="nt">env</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">prod</span>
+</span><span id="__span-12-8"><a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="nt">spec</span><span class="p">:</span>
+</span><span id="__span-12-9"><a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="w">  </span><span class="nt">connectionCheckInterval</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5s</span>
+</span><span id="__span-12-10"><a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="w">  </span><span class="nt">consecutiveFailureThreshold</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
 </span></code></pre></div>
 <div class="admonition note">
 <p class="admonition-title">Note</p>

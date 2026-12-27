@@ -5414,6 +5414,7 @@
 <div class="language-yaml highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nt">setRefs</span><span class="p">:</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">prod</span>
 </span></code></pre></div>
+<p>With the default <strong>Pack</strong> selection policy all the profiles referencing a ClusterSet are deployed to the same selected clusters. With the <strong>Spread</strong> policy each profile gets its own clusters out of the healthy ones, so profiles are evenly distributed (see <a href="../../features/set/#selection-policy-pack-and-spread">Selection Policy</a>).</p>
 <p>See <a href="../../features/set/">Dynamic Cluster Management and Failover</a> for a complete example and for how quickly an unreachable cluster is replaced.</p>
 <h3 id="spechelmcharts">Spec.HelmCharts</h3>
 <p><em>helmCharts</em> field consists of a list of helm charts to be deployed to the clusters matching clusterSelector;</p>
