@@ -54,6 +54,8 @@ setRefs:
 - prod
 ```
 
+With the default __Pack__ selection policy all the profiles referencing a Set are deployed to the same selected clusters. With the __Spread__ policy each profile gets its own clusters out of the healthy ones, so profiles are evenly distributed (see [Selection Policy](../features/set.md#selection-policy-pack-and-spread)).
+
 See [Dynamic Cluster Management and Failover](../features/set.md) for a complete example and for how quickly an unreachable cluster is replaced.
 
 ### Spec.HelmCharts

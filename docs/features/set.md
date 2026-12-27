@@ -22,6 +22,7 @@ This enables automated deployments and failover across healthy clusters in your 
 1. Selection: Choose clusters using a defined clusterSelector (e.g., label matching).
 2. Capping: Limit the number of selected clusters with maxReplicas.
 3. Failover: If a selected cluster becomes unavailable, Sveltos automatically picks another healthy one from the matching pool to maintain the desired number of active clusters (up to the maxReplicas limit).
+4. Selection policy: Choose whether all the ClusterProfiles/Profiles referencing the set share the same clusters (__Pack__, the default) or each one gets its own clusters out of the pool, spreading the load evenly (__Spread__). See [Selection Policy](#selection-policy-pack-and-spread).
 
 ### Referencing ClusterSet/Set in a ClusterProfile/Profile
 A ClusterProfile or Profile can reference a ClusterSet or Set by specifying its name in the __spec.setRefs__ field (see [ClusterProfile](../addons/clusterprofile.md#specsetrefs) and [Profile](../addons/profile.md#specsetrefs)): a ClusterProfile references ClusterSets, a Profile references Sets. The add-ons defined in the profile will only be deployed to the currently selected clusters within the referenced set.
@@ -243,6 +244,91 @@ $ sveltosctl show addons
 │ civo/cluster1 │ ClusterProfile/kyverno │ HelmChart │ kyverno   │ kyverno-latest │ 3.0.1   │ 2024-03-13T09:27:46Z │
 └───────────────┴────────────────────────┴───────────┴───────────┴────────────────┴─────────┴──────────────────────┘
 ```
+
+## Selection Policy: Pack and Spread
+
+The __spec.selectionPolicy__ field controls how the clusters of the set are handed out to the ClusterProfiles/Profiles referencing it.
+
+!!! note
+    `spec.selectionPolicy` and the __Spread__ policy are available from Sveltos version **1.20.0**. Earlier versions only have the behavior of the __Pack__ policy.
+
+| Policy | What happens |
+|---|---|
+| `Pack` (default) | The set selects __maxReplicas__ clusters once, in `status.selectedClusterRefs`. Every ClusterProfile/Profile referencing the set is deployed to those same clusters. |
+| `Spread` | Every ClusterProfile/Profile referencing the set gets its own __maxReplicas__ clusters out of the healthy ones, in `status.consumerAssignments`. The least loaded clusters are chosen first, so the profiles end up evenly distributed. `status.selectedClusterRefs` is empty. |
+
+Use __Pack__ for active/passive failover, as in the example above: all the add-ons follow the same active cluster.
+Use __Spread__ to distribute workloads over a pool of clusters: for instance 100 tenants, each deployed to one of 10 clusters, or each deployed to two of them for redundancy.
+
+!!! note
+    __selectionPolicy__ is immutable: it can not be changed once the ClusterSet/Set is created. To switch policy, create a new ClusterSet/Set and point the ClusterProfiles/Profiles to it.
+
+### Spread Example
+
+A ClusterSet named __workers__ matches three clusters. With `maxReplicas: 1` each ClusterProfile referencing it is deployed to exactly one cluster.
+
+!!! example ""
+    ```yaml
+    ---
+    apiVersion: lib.projectsveltos.io/v1beta1
+    kind: ClusterSet
+    metadata:
+      name: workers
+    spec:
+      clusterSelector:
+        matchLabels:
+          env: prod
+      maxReplicas: 1
+      selectionPolicy: Spread
+    ```
+
+Three ClusterProfiles, __tenant-a__, __tenant-b__ and __tenant-c__, reference the set with `setRefs: [workers]`.
+Sveltos assigns each of them a different cluster. The ClusterSet records the assignments in its status.
+
+!!! example ""
+    ```yaml
+    status:
+      consumerAssignments:
+      - kind: ClusterProfile
+        name: tenant-a
+        clusterRefs:
+        - apiVersion: lib.projectsveltos.io/v1beta1
+          kind: SveltosCluster
+          name: cluster1
+          namespace: civo
+      - kind: ClusterProfile
+        name: tenant-b
+        clusterRefs:
+        - apiVersion: lib.projectsveltos.io/v1beta1
+          kind: SveltosCluster
+          name: cluster2
+          namespace: civo
+      - kind: ClusterProfile
+        name: tenant-c
+        clusterRefs:
+        - apiVersion: lib.projectsveltos.io/v1beta1
+          kind: SveltosCluster
+          name: cluster3
+          namespace: civo
+    ```
+
+Each entry of __consumerAssignments__ identifies the consumer with __kind__, __namespace__ (empty for a cluster scoped ClusterProfile) and __name__.
+For a Set, the consumers are Profiles and the entries have a namespace.
+
+### How Spread Assigns Clusters
+
+- __Even distribution__. A consumer is given the least loaded healthy clusters. When several clusters have the same load, consumers are spread over them instead of all landing on the first one.
+- __New consumers__. A new ClusterProfile/Profile waits a few seconds for its assignment before anything is deployed.
+- __Failover__. When a cluster becomes unavailable (including when its connection is declared down, see [below](#how-quickly-a-cluster-is-declared-down)), only the consumers assigned to it get a new cluster. Assignments of the other consumers do not change. When the cluster comes back, nothing is moved back.
+- __Changing maxReplicas__. Increasing it adds the least loaded clusters to every consumer. Decreasing it removes the most loaded clusters first.
+- __Not enough clusters__. If fewer healthy clusters than __maxReplicas__ match, a consumer gets as many as available and is topped up as soon as more become available. If none is available, the consumer has an entry with an empty __clusterRefs__ and nothing is deployed for it.
+- __Cleanup__. The entry of a consumer is removed when the consumer is deleted or stops referencing the set, releasing the cluster for the others.
+
+!!! note
+    Only ClusterProfile and Profile can reference a Spread ClusterSet/Set. An EventTrigger referencing a ClusterSet with the __Spread__ policy is not supported: the event-manager logs an error and the ClusterSet is ignored for that EventTrigger.
+
+!!! note
+    The assignments are stored in the ClusterSet/Set status, about 250 bytes per consumer. A single set can serve a few thousand consumers before the status approaches the etcd object size limit (about 1.5MB). If you need more, create several sets over the same clusters and distribute the consumers among them.
 
 ## How Quickly a Cluster Is Declared Down
 
