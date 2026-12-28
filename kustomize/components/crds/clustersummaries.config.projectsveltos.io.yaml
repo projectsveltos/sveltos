@@ -943,7 +943,12 @@ spec:
                                                                   "http://" or "https://" — HTTP/HTTPS endpoint serving a gzipped tarball
                                                                                             (.tar.gz) of the Kustomize directory
                                                                   "oci://"                — OCI registry artifact whose layers are extracted
-                                                                                            the same way, preserving the directory tree
+                                                                                            the same way, preserving the directory tree.
+                                                                                            Every layer must be a tar or tar.gz archive, as
+                                                                                            produced by "flux push artifact" or by "oras push"
+                                                                                            on a directory. A layer holding a single file (what
+                                                                                            "oras push" creates for each file listed on its
+                                                                                            command line) is not supported.
                                                                 URL can be expressed as a template and instantiated using any cluster field,
                                                                 so a single profile can fetch different content for each matching cluster,
                                                                 e.g. "oci://registry.example/space/app-{{ .Cluster.metadata.name }}:latest".
@@ -2509,6 +2514,13 @@ spec:
                                                 Hash represents of a unique value for a feature at a fixed point in
                                                 time
                                             format: byte
+                                            type: string
+                                        hashComputedBy:
+                                            description: |-
+                                                HashComputedBy is the Sveltos version of the addon-controller that computed Hash. When the
+                                                addon-controller restarts running the same version the way Hash is computed cannot have
+                                                changed, so Hash is kept as is. A different or missing value means Hash might have been
+                                                computed differently and it is refreshed at startup, without redeploying.
                                             type: string
                                         lastAppliedTime:
                                             description: LastAppliedTime is the time feature was last reconciled

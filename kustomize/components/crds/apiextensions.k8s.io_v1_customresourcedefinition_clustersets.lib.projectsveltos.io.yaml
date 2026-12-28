@@ -134,11 +134,108 @@ spec:
                 description: |-
                   MaxReplicas specifies the maximum number of clusters to be selected
                   from the pool matching the clusterSelector.
+                  When SelectionPolicy is Pack, it is the size of the single selection shared by all
+                  consumers. When SelectionPolicy is Spread, it is the number of clusters assigned to
+                  each consumer, picked from the whole pool.
                 type: integer
+              selectionPolicy:
+                default: Pack
+                description: |-
+                  SelectionPolicy defines how clusters are selected for the consumers (ClusterProfiles,
+                  Profiles) referencing this (Cluster)Set.
+                  Pack (default) selects MaxReplicas clusters once: every consumer is deployed to the
+                  same clusters, so the fewest possible clusters are used.
+                  Spread distributes consumers uniformly across all the healthy matching clusters.
+                  A consumer keeps its clusters for as long as they are healthy and matching; nothing
+                  is rebalanced when a new cluster appears.
+                  EventTrigger can only reference a ClusterSet with the Pack policy.
+                  This field is immutable.
+                enum:
+                - Pack
+                - Spread
+                type: string
+                x-kubernetes-validations:
+                - message: selectionPolicy is immutable
+                  rule: self == oldSelf
             type: object
           status:
             description: Status defines the observed state of ClusterSet/Set
             properties:
+              consumerAssignments:
+                description: |-
+                  ConsumerAssignments contains, for each consumer, the clusters assigned to it.
+                  It is only used when SelectionPolicy is Spread.
+                items:
+                  description: |-
+                    ConsumerAssignment lists the clusters assigned to one consumer of a (Cluster)Set
+                    with the Spread selection policy.
+                  properties:
+                    clusterRefs:
+                      description: |-
+                        ClusterRefs are the clusters assigned to this consumer.
+                        An entry with no clusters means the (Cluster)Set processed this consumer and no
+                        cluster is available for it. A consumer with no entry has not been processed yet.
+                      items:
+                        description: ObjectReference contains enough information to
+                          let you inspect or modify the referred object.
+                        properties:
+                          apiVersion:
+                            description: API version of the referent.
+                            type: string
+                          fieldPath:
+                            description: |-
+                              If referring to a piece of an object instead of an entire object, this string
+                              should contain a valid JSON/Go field access statement, such as desiredState.manifest.containers[2].
+                              For example, if the object reference is to a container within a pod, this would take on a value like:
+                              "spec.containers{name}" (where "name" refers to the name of the container that triggered
+                              the event) or if no container name is specified "spec.containers[2]" (container with
+                              index 2 in this pod). This syntax is chosen only to have some well-defined way of
+                              referencing a part of an object.
+                            type: string
+                          kind:
+                            description: |-
+                              Kind of the referent.
+                              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+                            type: string
+                          name:
+                            description: |-
+                              Name of the referent.
+                              More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
+                            type: string
+                          namespace:
+                            description: |-
+                              Namespace of the referent.
+                              More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/
+                            type: string
+                          resourceVersion:
+                            description: |-
+                              Specific resourceVersion to which this reference is made, if any.
+                              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#concurrency-control-and-consistency
+                            type: string
+                          uid:
+                            description: |-
+                              UID of the referent.
+                              More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#uids
+                            type: string
+                        type: object
+                        x-kubernetes-map-type: atomic
+                      type: array
+                    kind:
+                      description: Kind is the kind of the consumer, for instance
+                        ClusterProfile or Profile
+                      type: string
+                    name:
+                      description: Name of the consumer
+                      type: string
+                    namespace:
+                      description: Namespace of the consumer. Empty if the consumer
+                        is cluster scoped, for instance a ClusterProfile
+                      type: string
+                  required:
+                  - kind
+                  - name
+                  type: object
+                type: array
               matchingClusterRefs:
                 description: |-
                   MatchingClusterRefs reference all the clusters currently matching
@@ -192,6 +289,8 @@ spec:
                 description: |-
                   SelectedClusters reference all the cluster currently selected among
                   all the ones matching
+                  It is only used when SelectionPolicy is Pack. With Spread it is always empty and
+                  ConsumerAssignments is the source of truth.
                 items:
                   description: ObjectReference contains enough information to let
                     you inspect or modify the referred object.
