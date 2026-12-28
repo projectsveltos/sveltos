@@ -1340,11 +1340,105 @@ spec:
                                 description: |-
                                     MaxReplicas specifies the maximum number of clusters to be selected
                                     from the pool matching the clusterSelector.
+                                    When SelectionPolicy is Pack, it is the size of the single selection shared by all
+                                    consumers. When SelectionPolicy is Spread, it is the number of clusters assigned to
+                                    each consumer, picked from the whole pool.
                                 type: integer
+                            selectionPolicy:
+                                default: Pack
+                                description: |-
+                                    SelectionPolicy defines how clusters are selected for the consumers (ClusterProfiles,
+                                    Profiles) referencing this (Cluster)Set.
+                                    Pack (default) selects MaxReplicas clusters once: every consumer is deployed to the
+                                    same clusters, so the fewest possible clusters are used.
+                                    Spread distributes consumers uniformly across all the healthy matching clusters.
+                                    A consumer keeps its clusters for as long as they are healthy and matching; nothing
+                                    is rebalanced when a new cluster appears.
+                                    EventTrigger can only reference a ClusterSet with the Pack policy.
+                                    This field is immutable.
+                                enum:
+                                    - Pack
+                                    - Spread
+                                type: string
+                                x-kubernetes-validations:
+                                    - message: selectionPolicy is immutable
+                                      rule: self == oldSelf
                         type: object
                     status:
                         description: Status defines the observed state of ClusterSet/Set
                         properties:
+                            consumerAssignments:
+                                description: |-
+                                    ConsumerAssignments contains, for each consumer, the clusters assigned to it.
+                                    It is only used when SelectionPolicy is Spread.
+                                items:
+                                    description: |-
+                                        ConsumerAssignment lists the clusters assigned to one consumer of a (Cluster)Set
+                                        with the Spread selection policy.
+                                    properties:
+                                        clusterRefs:
+                                            description: |-
+                                                ClusterRefs are the clusters assigned to this consumer.
+                                                An entry with no clusters means the (Cluster)Set processed this consumer and no
+                                                cluster is available for it. A consumer with no entry has not been processed yet.
+                                            items:
+                                                description: ObjectReference contains enough information to let you inspect or modify the referred object.
+                                                properties:
+                                                    apiVersion:
+                                                        description: API version of the referent.
+                                                        type: string
+                                                    fieldPath:
+                                                        description: |-
+                                                            If referring to a piece of an object instead of an entire object, this string
+                                                            should contain a valid JSON/Go field access statement, such as desiredState.manifest.containers[2].
+                                                            For example, if the object reference is to a container within a pod, this would take on a value like:
+                                                            "spec.containers{name}" (where "name" refers to the name of the container that triggered
+                                                            the event) or if no container name is specified "spec.containers[2]" (container with
+                                                            index 2 in this pod). This syntax is chosen only to have some well-defined way of
+                                                            referencing a part of an object.
+                                                        type: string
+                                                    kind:
+                                                        description: |-
+                                                            Kind of the referent.
+                                                            More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+                                                        type: string
+                                                    name:
+                                                        description: |-
+                                                            Name of the referent.
+                                                            More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
+                                                        type: string
+                                                    namespace:
+                                                        description: |-
+                                                            Namespace of the referent.
+                                                            More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/
+                                                        type: string
+                                                    resourceVersion:
+                                                        description: |-
+                                                            Specific resourceVersion to which this reference is made, if any.
+                                                            More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#concurrency-control-and-consistency
+                                                        type: string
+                                                    uid:
+                                                        description: |-
+                                                            UID of the referent.
+                                                            More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#uids
+                                                        type: string
+                                                type: object
+                                                x-kubernetes-map-type: atomic
+                                            type: array
+                                        kind:
+                                            description: Kind is the kind of the consumer, for instance ClusterProfile or Profile
+                                            type: string
+                                        name:
+                                            description: Name of the consumer
+                                            type: string
+                                        namespace:
+                                            description: Namespace of the consumer. Empty if the consumer is cluster scoped, for instance a ClusterProfile
+                                            type: string
+                                    required:
+                                        - kind
+                                        - name
+                                    type: object
+                                type: array
                             matchingClusterRefs:
                                 description: |-
                                     MatchingClusterRefs reference all the clusters currently matching
@@ -1397,6 +1491,8 @@ spec:
                                 description: |-
                                     SelectedClusters reference all the cluster currently selected among
                                     all the ones matching
+                                    It is only used when SelectionPolicy is Pack. With Spread it is always empty and
+                                    ConsumerAssignments is the source of truth.
                                 items:
                                     description: ObjectReference contains enough information to let you inspect or modify the referred object.
                                     properties:
@@ -5332,11 +5428,105 @@ spec:
                                 description: |-
                                     MaxReplicas specifies the maximum number of clusters to be selected
                                     from the pool matching the clusterSelector.
+                                    When SelectionPolicy is Pack, it is the size of the single selection shared by all
+                                    consumers. When SelectionPolicy is Spread, it is the number of clusters assigned to
+                                    each consumer, picked from the whole pool.
                                 type: integer
+                            selectionPolicy:
+                                default: Pack
+                                description: |-
+                                    SelectionPolicy defines how clusters are selected for the consumers (ClusterProfiles,
+                                    Profiles) referencing this (Cluster)Set.
+                                    Pack (default) selects MaxReplicas clusters once: every consumer is deployed to the
+                                    same clusters, so the fewest possible clusters are used.
+                                    Spread distributes consumers uniformly across all the healthy matching clusters.
+                                    A consumer keeps its clusters for as long as they are healthy and matching; nothing
+                                    is rebalanced when a new cluster appears.
+                                    EventTrigger can only reference a ClusterSet with the Pack policy.
+                                    This field is immutable.
+                                enum:
+                                    - Pack
+                                    - Spread
+                                type: string
+                                x-kubernetes-validations:
+                                    - message: selectionPolicy is immutable
+                                      rule: self == oldSelf
                         type: object
                     status:
                         description: Status defines the observed state of ClusterSet/Set
                         properties:
+                            consumerAssignments:
+                                description: |-
+                                    ConsumerAssignments contains, for each consumer, the clusters assigned to it.
+                                    It is only used when SelectionPolicy is Spread.
+                                items:
+                                    description: |-
+                                        ConsumerAssignment lists the clusters assigned to one consumer of a (Cluster)Set
+                                        with the Spread selection policy.
+                                    properties:
+                                        clusterRefs:
+                                            description: |-
+                                                ClusterRefs are the clusters assigned to this consumer.
+                                                An entry with no clusters means the (Cluster)Set processed this consumer and no
+                                                cluster is available for it. A consumer with no entry has not been processed yet.
+                                            items:
+                                                description: ObjectReference contains enough information to let you inspect or modify the referred object.
+                                                properties:
+                                                    apiVersion:
+                                                        description: API version of the referent.
+                                                        type: string
+                                                    fieldPath:
+                                                        description: |-
+                                                            If referring to a piece of an object instead of an entire object, this string
+                                                            should contain a valid JSON/Go field access statement, such as desiredState.manifest.containers[2].
+                                                            For example, if the object reference is to a container within a pod, this would take on a value like:
+                                                            "spec.containers{name}" (where "name" refers to the name of the container that triggered
+                                                            the event) or if no container name is specified "spec.containers[2]" (container with
+                                                            index 2 in this pod). This syntax is chosen only to have some well-defined way of
+                                                            referencing a part of an object.
+                                                        type: string
+                                                    kind:
+                                                        description: |-
+                                                            Kind of the referent.
+                                                            More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+                                                        type: string
+                                                    name:
+                                                        description: |-
+                                                            Name of the referent.
+                                                            More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names
+                                                        type: string
+                                                    namespace:
+                                                        description: |-
+                                                            Namespace of the referent.
+                                                            More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/
+                                                        type: string
+                                                    resourceVersion:
+                                                        description: |-
+                                                            Specific resourceVersion to which this reference is made, if any.
+                                                            More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#concurrency-control-and-consistency
+                                                        type: string
+                                                    uid:
+                                                        description: |-
+                                                            UID of the referent.
+                                                            More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#uids
+                                                        type: string
+                                                type: object
+                                                x-kubernetes-map-type: atomic
+                                            type: array
+                                        kind:
+                                            description: Kind is the kind of the consumer, for instance ClusterProfile or Profile
+                                            type: string
+                                        name:
+                                            description: Name of the consumer
+                                            type: string
+                                        namespace:
+                                            description: Namespace of the consumer. Empty if the consumer is cluster scoped, for instance a ClusterProfile
+                                            type: string
+                                    required:
+                                        - kind
+                                        - name
+                                    type: object
+                                type: array
                             matchingClusterRefs:
                                 description: |-
                                     MatchingClusterRefs reference all the clusters currently matching
@@ -5389,6 +5579,8 @@ spec:
                                 description: |-
                                     SelectedClusters reference all the cluster currently selected among
                                     all the ones matching
+                                    It is only used when SelectionPolicy is Pack. With Spread it is always empty and
+                                    ConsumerAssignments is the source of truth.
                                 items:
                                     description: ObjectReference contains enough information to let you inspect or modify the referred object.
                                     properties:
@@ -8135,7 +8327,12 @@ spec:
                                                           "http://" or "https://" — HTTP/HTTPS endpoint serving a gzipped tarball
                                                                                     (.tar.gz) of the Kustomize directory
                                                           "oci://"                — OCI registry artifact whose layers are extracted
-                                                                                    the same way, preserving the directory tree
+                                                                                    the same way, preserving the directory tree.
+                                                                                    Every layer must be a tar or tar.gz archive, as
+                                                                                    produced by "flux push artifact" or by "oras push"
+                                                                                    on a directory. A layer holding a single file (what
+                                                                                    "oras push" creates for each file listed on its
+                                                                                    command line) is not supported.
                                                         URL can be expressed as a template and instantiated using any cluster field,
                                                         so a single profile can fetch different content for each matching cluster,
                                                         e.g. "oci://registry.example/space/app-{{ .Cluster.metadata.name }}:latest".
@@ -10622,7 +10819,12 @@ spec:
                                                                   "http://" or "https://" — HTTP/HTTPS endpoint serving a gzipped tarball
                                                                                             (.tar.gz) of the Kustomize directory
                                                                   "oci://"                — OCI registry artifact whose layers are extracted
-                                                                                            the same way, preserving the directory tree
+                                                                                            the same way, preserving the directory tree.
+                                                                                            Every layer must be a tar or tar.gz archive, as
+                                                                                            produced by "flux push artifact" or by "oras push"
+                                                                                            on a directory. A layer holding a single file (what
+                                                                                            "oras push" creates for each file listed on its
+                                                                                            command line) is not supported.
                                                                 URL can be expressed as a template and instantiated using any cluster field,
                                                                 so a single profile can fetch different content for each matching cluster,
                                                                 e.g. "oci://registry.example/space/app-{{ .Cluster.metadata.name }}:latest".
@@ -14465,7 +14667,12 @@ spec:
                                                                   "http://" or "https://" — HTTP/HTTPS endpoint serving a gzipped tarball
                                                                                             (.tar.gz) of the Kustomize directory
                                                                   "oci://"                — OCI registry artifact whose layers are extracted
-                                                                                            the same way, preserving the directory tree
+                                                                                            the same way, preserving the directory tree.
+                                                                                            Every layer must be a tar or tar.gz archive, as
+                                                                                            produced by "flux push artifact" or by "oras push"
+                                                                                            on a directory. A layer holding a single file (what
+                                                                                            "oras push" creates for each file listed on its
+                                                                                            command line) is not supported.
                                                                 URL can be expressed as a template and instantiated using any cluster field,
                                                                 so a single profile can fetch different content for each matching cluster,
                                                                 e.g. "oci://registry.example/space/app-{{ .Cluster.metadata.name }}:latest".
@@ -16032,6 +16239,13 @@ spec:
                                                 time
                                             format: byte
                                             type: string
+                                        hashComputedBy:
+                                            description: |-
+                                                HashComputedBy is the Sveltos version of the addon-controller that computed Hash. When the
+                                                addon-controller restarts running the same version the way Hash is computed cannot have
+                                                changed, so Hash is kept as is. A different or missing value means Hash might have been
+                                                computed differently and it is refreshed at startup, without redeploying.
+                                            type: string
                                         lastAppliedTime:
                                             description: LastAppliedTime is the time feature was last reconciled
                                             format: date-time
@@ -17233,7 +17447,12 @@ spec:
                                                           "http://" or "https://" — HTTP/HTTPS endpoint serving a gzipped tarball
                                                                                     (.tar.gz) of the Kustomize directory
                                                           "oci://"                — OCI registry artifact whose layers are extracted
-                                                                                    the same way, preserving the directory tree
+                                                                                    the same way, preserving the directory tree.
+                                                                                    Every layer must be a tar or tar.gz archive, as
+                                                                                    produced by "flux push artifact" or by "oras push"
+                                                                                    on a directory. A layer holding a single file (what
+                                                                                    "oras push" creates for each file listed on its
+                                                                                    command line) is not supported.
                                                         URL can be expressed as a template and instantiated using any cluster field,
                                                         so a single profile can fetch different content for each matching cluster,
                                                         e.g. "oci://registry.example/space/app-{{ .Cluster.metadata.name }}:latest".
@@ -19338,7 +19557,7 @@ spec:
                     - --shard-key=
                     - --capi-onboard-annotation=
                     - --v=5
-                    - --version=v1.19.0
+                    - --version=main
                     - --agent-in-mgmt-cluster=false
                   command:
                     - /manager
@@ -19355,7 +19574,7 @@ spec:
                       valueFrom:
                         fieldRef:
                             fieldPath: metadata.namespace
-                  image: docker.io/projectsveltos/addon-controller:v1.19.1
+                  image: docker.io/projectsveltos/addon-controller:main
                   imagePullPolicy: IfNotPresent
                   livenessProbe:
                     failureThreshold: 3
@@ -19398,6 +19617,7 @@ spec:
                 - args:
                     - --report-mode=0
                     - --shard-key=
+                    - --version=main
                     - --agent-in-mgmt-cluster=false
                   env:
                     - name: GOMEMLIMIT
@@ -19414,7 +19634,7 @@ spec:
                             fieldPath: metadata.namespace
                     - name: IS_INITIALIZATION
                       value: "true"
-                  image: docker.io/projectsveltos/addon-controller:v1.19.1
+                  image: docker.io/projectsveltos/addon-controller:main
                   imagePullPolicy: IfNotPresent
                   name: initialization
                   securityContext:
@@ -20178,7 +20398,7 @@ spec:
                     - --shard-key=
                     - --capi-onboard-annotation=
                     - --v=5
-                    - --version=v1.19.0
+                    - --version=main
                     - --agent-in-mgmt-cluster=false
                   command:
                     - /manager
@@ -20195,7 +20415,7 @@ spec:
                       valueFrom:
                         fieldRef:
                             fieldPath: metadata.namespace
-                  image: docker.io/projectsveltos/healthcheck-manager:v1.19.0
+                  image: docker.io/projectsveltos/healthcheck-manager:main
                   livenessProbe:
                     failureThreshold: 3
                     httpGet:
@@ -21242,7 +21462,12 @@ spec:
                                                           "http://" or "https://" — HTTP/HTTPS endpoint serving a gzipped tarball
                                                                                     (.tar.gz) of the Kustomize directory
                                                           "oci://"                — OCI registry artifact whose layers are extracted
-                                                                                    the same way, preserving the directory tree
+                                                                                    the same way, preserving the directory tree.
+                                                                                    Every layer must be a tar or tar.gz archive, as
+                                                                                    produced by "flux push artifact" or by "oras push"
+                                                                                    on a directory. A layer holding a single file (what
+                                                                                    "oras push" creates for each file listed on its
+                                                                                    command line) is not supported.
                                                         URL can be expressed as a template and instantiated using any cluster field,
                                                         so a single profile can fetch different content for each matching cluster,
                                                         e.g. "oci://registry.example/space/app-{{ .Cluster.metadata.name }}:latest".
@@ -23243,7 +23468,7 @@ spec:
                     - --shard-key=
                     - --capi-onboard-annotation=
                     - --v=5
-                    - --version=v1.19.0
+                    - --version=main
                     - --agent-in-mgmt-cluster=false
                   command:
                     - /manager
@@ -23260,7 +23485,7 @@ spec:
                       valueFrom:
                         fieldRef:
                             fieldPath: metadata.namespace
-                  image: docker.io/projectsveltos/event-manager:v1.19.0
+                  image: docker.io/projectsveltos/event-manager:main
                   livenessProbe:
                     failureThreshold: 3
                     httpGet:
@@ -23590,7 +23815,7 @@ spec:
                     - --shard-key=
                     - --capi-onboard-annotation=
                     - --v=5
-                    - --version=v1.19.0
+                    - --version=main
                     - --registry=
                     - --agent-in-mgmt-cluster=false
                   command:
@@ -23608,7 +23833,7 @@ spec:
                       valueFrom:
                         fieldRef:
                             fieldPath: metadata.namespace
-                  image: docker.io/projectsveltos/classifier:v1.19.0
+                  image: docker.io/projectsveltos/classifier:main
                   imagePullPolicy: IfNotPresent
                   livenessProbe:
                     failureThreshold: 3
@@ -23656,7 +23881,7 @@ spec:
                             fieldPath: metadata.namespace
                     - name: IS_INITIALIZATION
                       value: "true"
-                  image: docker.io/projectsveltos/classifier:v1.19.0
+                  image: docker.io/projectsveltos/classifier:main
                   imagePullPolicy: IfNotPresent
                   name: migrate
                   resources:
