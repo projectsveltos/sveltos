@@ -5186,7 +5186,7 @@
 <h2 id="how-clusters-are-grouped">How Clusters Are Grouped</h2>
 <ul>
 <li><strong>Only clusters of the same namespace share an instance.</strong> An instance serves one namespace only. Clusters in different namespaces always get separate instances. For <code>drift-detection-manager</code>, clusters of different <a href="../../../scalability/horizontal_scaling_sharding/">shards</a> are not mixed either.</li>
-<li><strong>Placement is first fit.</strong> A new cluster is placed in the lowest-numbered group that still has room. When every group is full, a new group is created.</li>
+<li><strong>Placement is first fit</strong>. A new cluster joins the lowest-numbered group that still has space. For example, if we assign one sveltos-agent to every three clusters, the first three registered clusters share one agent. When Sveltos registers a fourth cluster and every group is full, it creates a new group with its own sveltos-agent.</li>
 <li><strong>Clusters stay where they are.</strong> A cluster never moves between groups. Lowering <code>--agent-clusters-per-instance</code> does not rebalance existing groups. Only new clusters follow the new value.</li>
 <li><strong>A group disappears with its last cluster.</strong> When the last cluster of a group is removed, the Deployment of the group is deleted.</li>
 </ul>
@@ -5201,7 +5201,7 @@
 </span></code></pre></div>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>The ConfigMaps are written and kept up to date by Sveltos. They are not meant to be edited.</p>
+<p>ConfigMap resources are written and kept up to date by Sveltos. They are not meant to be edited.</p>
 </div>
 <h3 id="turning-grouping-on-and-off">Turning Grouping On and Off</h3>
 <p>Changing <code>--agent-clusters-per-instance</code> does not move the instances that are already running, and restarting the controllers does not either. The new value is applied to a cluster <strong>the next time Sveltos deploys the agent of that cluster</strong>: when the cluster is registered, or when the <code>Classifier</code> (for <code>sveltos-agent</code>) or the resources deployed by a <code>ClusterProfile</code> or <code>Profile</code> with <code>syncMode: ContinuousWithDriftDetection</code> (for <code>drift-detection-manager</code>) are reconciled after a change. A cluster is therefore moved on its own, independently of the other clusters, and during the transition some clusters can be served by a group while others already have their own instance.</p>
