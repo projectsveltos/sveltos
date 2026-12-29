@@ -91,7 +91,7 @@ On a running installation, the same JSON patch can be applied with `kubectl patc
 ## How Clusters Are Grouped
 
 - **Only clusters of the same namespace share an instance.** An instance serves one namespace only. Clusters in different namespaces always get separate instances. For `drift-detection-manager`, clusters of different [shards](../../scalability/horizontal_scaling_sharding.md) are not mixed either.
-- **Placement is first fit.** A new cluster is placed in the lowest-numbered group that still has room. When every group is full, a new group is created.
+- **Placement is first fit**. A new cluster joins the lowest-numbered group that still has space. For example, if we assign one sveltos-agent to every three clusters, the first three registered clusters share one agent. When Sveltos registers a fourth cluster and every group is full, it creates a new group with its own sveltos-agent.
 - **Clusters stay where they are.** A cluster never moves between groups. Lowering `--agent-clusters-per-instance` does not rebalance existing groups. Only new clusters follow the new value.
 - **A group disappears with its last cluster.** When the last cluster of a group is removed, the Deployment of the group is deleted.
 
@@ -111,7 +111,7 @@ $ kubectl get configmap sveltos-agent-c4d17251-0 -n projectsveltos -o jsonpath='
 ```
 
 !!! note
-    The ConfigMaps are written and kept up to date by Sveltos. They are not meant to be edited.
+    ConfigMap resources are written and kept up to date by Sveltos. They are not meant to be edited.
 
 ### Turning Grouping On and Off
 

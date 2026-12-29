@@ -36,7 +36,7 @@ There are many benefits when combining the two features. Below are some of them.
 ## Full Manifest Outline
 
 !!! example ""
-    ```yaml hl_lines="8 20-34 35-38 48-76"
+    ```yaml hl_lines="8 20-35 35-38 48-76"
     apiVersion: config.projectsveltos.io/v1beta1
     kind: ClusterPromotion
     metadata:
