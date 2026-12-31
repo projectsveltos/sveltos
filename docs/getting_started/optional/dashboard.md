@@ -15,7 +15,7 @@ authors:
 !!!video
     To learn more about the **Sveltos Dashboard**, check out the [Sveltos Dashboard](https://www.youtube.com/watch?v=L3bSYYvclJU) in action. If you find this valuable, we would be thrilled if you shared it! 😊
 
-![Sveltos Dashboard Overview](../../assets/sveltos_dashboard_v1170.png)
+![Sveltos Dashboard Overview](../../assets/sveltos_dashboard_v1191.png)
 
 ## Introduction to Sveltos Dashboard
 
