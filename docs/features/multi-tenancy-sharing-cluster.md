@@ -245,6 +245,113 @@ For instance, the ServiceAccount `foo` in the `default` namespace can reference 
       namespace: default
     ```
 
+### Restrict a ClusterProfile to the clusters the ServiceAccount can access
+
+A tenant admin may have access only to a subset of the clusters, and those clusters can be in any namespace. A `Profile` cannot be used (it only matches clusters in its own namespace), so the tenant admin needs a `ClusterProfile`. But the `clusterSelector` of a `ClusterProfile` could match a cluster the tenant admin has no access to.
+
+Set __spec.restrictToAccessibleClusters__ to `true`. Sveltos first finds all the matching clusters as usual, then discards the ones the ServiceAccount named by the [labels](#example-clusterprofile-definition) is not allowed to `get`. The decision is taken by Kubernetes RBAC in the management cluster: the ServiceAccount is allowed when a Role/ClusterRole bound to it (or to a group it belongs to) grants `get` on the cluster.
+
+For instance, the ServiceAccount `foo` in the `default` namespace can access only the SveltosClusters `cluster1` in the namespace `production` and `cluster2` in the namespace `staging`:
+
+!!! example ""
+    ```yaml
+    ---
+    apiVersion: rbac.authorization.k8s.io/v1
+    kind: Role
+    metadata:
+      name: foo-get-clusters
+      namespace: production
+    rules:
+    - apiGroups: ["lib.projectsveltos.io"]
+      resources: ["sveltosclusters"]
+      resourceNames: ["cluster1"]
+      verbs: ["get"]
+    ---
+    apiVersion: rbac.authorization.k8s.io/v1
+    kind: RoleBinding
+    metadata:
+      name: foo-get-clusters
+      namespace: production
+    roleRef:
+      apiGroup: rbac.authorization.k8s.io
+      kind: Role
+      name: foo-get-clusters
+    subjects:
+    - kind: ServiceAccount
+      name: foo
+      namespace: default
+    ```
+
+    The same Role and RoleBinding, in the namespace `staging` and with `resourceNames: ["cluster2"]`, grant access to `cluster2`. For a Cluster API cluster, use `apiGroups: ["cluster.x-k8s.io"]` and `resources: ["clusters"]`.
+
+!!! example ""
+    ```yaml
+    ---
+    apiVersion: config.projectsveltos.io/v1beta1
+    kind: ClusterProfile
+    metadata:
+      name: deploy-kyverno
+      labels:
+        projectsveltos.io/serviceaccount-name: foo
+        projectsveltos.io/serviceaccount-namespace: default
+    spec:
+      restrictToAccessibleClusters: true
+      clusterSelector:
+        matchLabels:
+          env: production
+      helmCharts:
+      - repositoryURL:    https://kyverno.github.io/kyverno/
+        repositoryName:   kyverno
+        chartName:        kyverno/kyverno
+        chartVersion:     v3.3.3
+        releaseName:      kyverno-latest
+        releaseNamespace: kyverno
+        helmChartAction:  Install
+    ```
+
+Even if more clusters match `env=production`, Kyverno is deployed only in `cluster1` and `cluster2`. The clusters discarded are not listed in `status.matchingClusterRefs`.
+
+The following rules apply:
+
+1. The field is `false` by default, and works for `ClusterProfile`, `Profile`, `ClusterSet` and `Set`;
+1. The restriction is applied to every cluster the profile would be deployed to, whatever the way it was found: `clusterSelector`, `clusterRefs`, `setRefs` and `dependsOn`;
+1. A `ClusterSet`/`Set` with the field set to `true` (and the ServiceAccount labels) discards the clusters the ServiceAccount cannot get **before** selecting `maxReplicas` clusters. Otherwise it could select a cluster that the ClusterProfile referencing it then discards, leaving the tenant admin with fewer clusters than requested. A ClusterProfile/Profile referencing the (Cluster)Set and with the field set to `true` applies its own restriction as well, so a cluster is used only if both the ServiceAccount of the (Cluster)Set and the one of the profile can get it;
+1. The ServiceAccount labels must both be set to a non empty value. If the field is `true` and they are not, no cluster is selected. A `Profile` and a `Set` must use a ServiceAccount in their own namespace, otherwise no cluster is selected;
+1. Only the permission to `get` the cluster is verified. Use `resourceNames` to give access to specific clusters. The permission to `list` or `watch` the clusters is not enough, and not needed;
+1. When Sveltos cannot verify the permissions (for instance the management cluster kube-apiserver is not reachable), nothing changes: the clusters currently matching are kept and Sveltos tries again;
+1. This is independent of the `RoleRequest`: it decides which clusters match, while the `RoleRequest` grants permissions in the managed clusters. Both are needed to deploy.
+
+#### Changes to RBAC are not detected immediately
+
+Sveltos does not watch Roles, ClusterRoles and their bindings. A ClusterProfile/Profile/ClusterSet/Set with __restrictToAccessibleClusters__ set to `true` is evaluated again periodically, every 5 minutes by default (flag `--cluster-access-reevaluation-interval` of the addon-controller). The result of a permission check is cached for a fifth of that interval.
+
+- If the ServiceAccount gets access to a new cluster, the cluster starts matching at the next evaluation;
+- If the access is removed, the cluster stops matching at the next evaluation. Like any cluster that stops matching, the add-ons deployed by the ClusterProfile/Profile are removed from it.
+
+#### Cost of the permission checks
+
+Sveltos asks the management cluster kube-apiserver whether the ServiceAccount can get a cluster, one request for each matching cluster. A request takes less than a millisecond and does not depend on the number of rules in the Roles. What limits the speed is the rate limit of the addon-controller client for the management cluster (flags `--kube-api-qps` and `--kube-api-burst`, default 40 requests per second and a burst of 120), which is shared with everything else the addon-controller does in the management cluster.
+
+The check runs when the ClusterProfile/Profile/ClusterSet/Set is reconciled, before the matching clusters are recorded and the ClusterSummaries are created. A larger number of matching clusters delays that reconciliation. The delay is paid on the first reconcile, and again when the cached results have expired:
+
+| Matching clusters | Delay with the default limits |
+|---|---|
+| up to 100 | negligible (within the burst) |
+| 200 | 2 to 5 seconds |
+| 1,000 | about 25 seconds |
+| 5,000 | about 2 minutes |
+
+The delay is shorter if the burst is available, and longer if other requests are using the limit. Raise `--kube-api-qps` and `--kube-api-burst` to reduce it.
+
+- Clusters not matching the selector, the references or the sets are never checked, so a narrow `clusterSelector` keeps the cost low;
+- Objects using the same ServiceAccount share the checks. Several of them reconciled at the same time send one request for each cluster, not one each;
+- At the default 5 minutes interval, 1,000 matching clusters use about 3 requests per second (8% of the default limit), and 5,000 about 17 requests per second (42%). With a very large number of matching clusters, the periodic evaluation may not finish within the interval: increase the interval with `--cluster-access-reevaluation-interval`, or give the tenant a narrower selector;
+- The checks use the same limit as the other requests the addon-controller sends to the management cluster. An object matching thousands of clusters can use a large part of it while it is evaluated, and slow down the requests of other ClusterProfiles/Profiles. In that case raise the limit as described above.
+
+#### Enforcing the field
+
+Sveltos only evaluates the field: it does not stop a tenant admin from creating a ClusterProfile with the field set to `false`, or without the ServiceAccount labels. As for the labels, the platform admin enforces it, for instance with a Kyverno policy (similar to the one [above](#example-clusterprofile-definition)) that sets __restrictToAccessibleClusters__ to `true` in every ClusterProfile, Profile, ClusterSet and Set created by a tenant admin.
+
 ### Example - Tenant Cluster Reservation
 
 In the example below, all clusters matching the Kubernetes label selector ***org=foo.io*** will be assigned to the service account with the name `foo`.

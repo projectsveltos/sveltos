@@ -367,6 +367,12 @@ spec:
     A ClusterProfile or Profile that selects clusters by label keeps matching it, so the add-ons already deployed there are not removed.
     A ClusterProfile or Profile that references the set follows the set: its add-ons are deployed to the newly selected cluster, and removed from the cluster that is not selected anymore once Sveltos can reach it again.
 
+## Restrict a (Cluster)Set to the clusters a ServiceAccount can access
+
+A ClusterSet/Set created by a tenant admin can set __spec.restrictToAccessibleClusters__ to `true`. Together with the ServiceAccount labels, Sveltos then discards the clusters the ServiceAccount is not allowed to `get` before selecting __maxReplicas__ clusters. This way the (Cluster)Set never selects, nor lists in its status, a cluster the tenant admin cannot access.
+
+Permissions are re-evaluated periodically, not when RBAC changes. See [multi-tenancy](multi-tenancy-sharing-cluster.md#restrict-a-clusterprofile-to-the-clusters-the-serviceaccount-can-access).
+
 ## Summary
 
 ClusterSet and Set in Sveltos provide a powerful mechanism for managing cluster deployments and enabling automated failover for high availability in your applications.
