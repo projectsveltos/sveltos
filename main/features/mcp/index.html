@@ -5081,7 +5081,8 @@
 <p><strong>Report Configuration Drift</strong>: The AI can answer which resources drifted, when, and whether Sveltos already corrected the drift, for a cluster, a profile or both. For a profile without a record it says why: drift detection is not enabled, or nothing drifted. See <a href="../configuration_drift/#which-resources-drifted">Configuration Drift</a>.</p>
 </li>
 <li>
-<p><strong>Ensure Configuration Consistency</strong>: The <code>compare_managed_clusters</code> tool allows AI to proactively monitor for configuration drift between clusters. It can quickly identify what is common, different, or unique across two clusters and alert operators to potential compliance issues or misconfigurations.</p>
+<p><strong>Explain Differences Between Clusters</strong>: The <code>compare_managed_clusters</code> tool answers "why does cluster A differ from cluster B". It reports the cluster labels, Kubernetes version and mode (push or pull) that differ; the profiles deployed on only one cluster, with the reason the other cluster does not match; the profiles on both clusters with a different status or spec; the Helm releases that differ (chart version, values, status); the resources deployed on only one cluster or by a different profile; and the ConfigMaps and Secrets a profile references whose content differs (a line diff for a ConfigMap, only the names of the differing keys for a Secret, never the values). It reads only data of the management cluster, so it works the same for clusters in push and pull mode, and the content of referenced objects is read with the permissions of the user asking.</p>
+<p>Profiles are compared by their spec and the objects they reference, not by what templates produce. A profile with the same inputs that uses templates (a ConfigMap, Secret or Flux source with the <code>projectsveltos.io/template</code> annotation, a remote URL treated as a template, or templated kustomization values or paths) is reported as <code>SameInputs</code>, not as identical: templates are instantiated separately for each cluster, so what was deployed on each cluster might be different. For content fetched from a remote URL Sveltos records only a hash, and for a Flux source only a hash of its revision and annotations, so a difference there cannot be shown. When the hash of a feature was computed by a different version of Sveltos on each cluster, the profile is reported as <code>NotComparable</code> and its hashes are not compared. The objects a profile's templates read (<code>templateResourceRefs</code>) are reported with the profile.</p>
 </li>
 <li>
 <p><strong>Streamline Operations</strong>: The server's tools enable AI to handle routine operational tasks, such as listing profiles whose updates are currently queued (and whether the hold is due to a suspended cluster or a <code>MaxUpdate</code> throttle), or previewing the changes that DryRun-mode profiles would apply before committing to live deployment. This frees up human operators to focus on more complex tasks.</p>
@@ -5123,7 +5124,7 @@
 </tr>
 <tr>
 <td><code>compare_managed_clusters</code></td>
-<td>Compare the Kubernetes resources and Helm releases of two clusters.</td>
+<td>Explain how two clusters differ: cluster facts, profiles on one cluster only (with the reason), Helm releases, resources and the referenced ConfigMaps and Secrets that differ.</td>
 </tr>
 <tr>
 <td><code>diagnose_cluster</code></td>
