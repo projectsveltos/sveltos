@@ -1373,6 +1373,17 @@ spec:
                   consumers. When SelectionPolicy is Spread, it is the number of clusters assigned to
                   each consumer, picked from the whole pool.
                 type: integer
+              restrictToAccessibleClusters:
+                default: false
+                description: |-
+                  RestrictToAccessibleClusters, when set to true and the ServiceAccount labels
+                  (projectsveltos.io/serviceaccount-name and projectsveltos.io/serviceaccount-namespace) are set,
+                  makes Sveltos first find all the matching clusters, then discard the ones the ServiceAccount
+                  is not allowed to get (Kubernetes RBAC, evaluated in the management cluster).
+                  If the ServiceAccount labels are not set (or are empty), no cluster is selected.
+                  Changes to the permissions of the ServiceAccount are detected when the (Cluster)Set is
+                  periodically re-evaluated, not immediately.
+                type: boolean
               selectionPolicy:
                 default: Pack
                 description: |-
@@ -5553,6 +5564,17 @@ spec:
                   consumers. When SelectionPolicy is Spread, it is the number of clusters assigned to
                   each consumer, picked from the whole pool.
                 type: integer
+              restrictToAccessibleClusters:
+                default: false
+                description: |-
+                  RestrictToAccessibleClusters, when set to true and the ServiceAccount labels
+                  (projectsveltos.io/serviceaccount-name and projectsveltos.io/serviceaccount-namespace) are set,
+                  makes Sveltos first find all the matching clusters, then discard the ones the ServiceAccount
+                  is not allowed to get (Kubernetes RBAC, evaluated in the management cluster).
+                  If the ServiceAccount labels are not set (or are empty), no cluster is selected.
+                  Changes to the permissions of the ServiceAccount are detected when the (Cluster)Set is
+                  periodically re-evaluated, not immediately.
+                type: boolean
               selectionPolicy:
                 default: Pack
                 description: |-
@@ -8075,6 +8097,15 @@ spec:
                                                                 MaxHistory limits the maximum number of revisions saved per release
                                                                 Default to 2
                                                             type: integer
+                                                        parallelApply:
+                                                            default: false
+                                                            description: |-
+                                                                ParallelApply, when set to true, applies consecutive same-kind resources
+                                                                concurrently during Server-Side Apply upgrades instead of one by one.
+                                                                Ignored (using Helm's default sequential upgrade) when Force, CleanupOnFail,
+                                                                or Atomic is set, when objects are being removed, or when the previous
+                                                                release did not use Server-Side Apply.
+                                                            type: boolean
                                                         recreate:
                                                             default: false
                                                             description: |-
@@ -10567,6 +10598,15 @@ spec:
                                                                         MaxHistory limits the maximum number of revisions saved per release
                                                                         Default to 2
                                                                     type: integer
+                                                                parallelApply:
+                                                                    default: false
+                                                                    description: |-
+                                                                        ParallelApply, when set to true, applies consecutive same-kind resources
+                                                                        concurrently during Server-Side Apply upgrades instead of one by one.
+                                                                        Ignored (using Helm's default sequential upgrade) when Force, CleanupOnFail,
+                                                                        or Atomic is set, when objects are being removed, or when the previous
+                                                                        release did not use Server-Side Apply.
+                                                                    type: boolean
                                                                 recreate:
                                                                     default: false
                                                                     description: |-
@@ -14415,6 +14455,15 @@ spec:
                                                                         MaxHistory limits the maximum number of revisions saved per release
                                                                         Default to 2
                                                                     type: integer
+                                                                parallelApply:
+                                                                    default: false
+                                                                    description: |-
+                                                                        ParallelApply, when set to true, applies consecutive same-kind resources
+                                                                        concurrently during Server-Side Apply upgrades instead of one by one.
+                                                                        Ignored (using Helm's default sequential upgrade) when Force, CleanupOnFail,
+                                                                        or Atomic is set, when objects are being removed, or when the previous
+                                                                        release did not use Server-Side Apply.
+                                                                    type: boolean
                                                                 recreate:
                                                                     default: false
                                                                     description: |-
@@ -17271,6 +17320,15 @@ spec:
                                                                 MaxHistory limits the maximum number of revisions saved per release
                                                                 Default to 2
                                                             type: integer
+                                                        parallelApply:
+                                                            default: false
+                                                            description: |-
+                                                                ParallelApply, when set to true, applies consecutive same-kind resources
+                                                                concurrently during Server-Side Apply upgrades instead of one by one.
+                                                                Ignored (using Helm's default sequential upgrade) when Force, CleanupOnFail,
+                                                                or Atomic is set, when objects are being removed, or when the previous
+                                                                release did not use Server-Side Apply.
+                                                            type: boolean
                                                         recreate:
                                                             default: false
                                                             description: |-
@@ -19903,6 +19961,15 @@ spec:
                                                                 MaxHistory limits the maximum number of revisions saved per release
                                                                 Default to 2
                                                             type: integer
+                                                        parallelApply:
+                                                            default: false
+                                                            description: |-
+                                                                ParallelApply, when set to true, applies consecutive same-kind resources
+                                                                concurrently during Server-Side Apply upgrades instead of one by one.
+                                                                Ignored (using Helm's default sequential upgrade) when Force, CleanupOnFail,
+                                                                or Atomic is set, when objects are being removed, or when the previous
+                                                                release did not use Server-Side Apply.
+                                                            type: boolean
                                                         recreate:
                                                             default: false
                                                             description: |-
